@@ -1,19 +1,20 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { useGSAPContext } from './GSAPProvider';
 
 /**
  * Global micro-interactions: magnetic buttons, 3D tilt on cards.
- * Attaches event listeners via delegation to avoid per-component wiring.
+ * Rebinds on every route change so elements mounted by soft navigation
+ * (e.g. hero buttons when arriving at "/") get wired too.
  */
 export default function MicroInteractions() {
   const { ready, gsap } = useGSAPContext();
-  const hasInit = useRef(false);
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (!ready || !gsap || hasInit.current) return;
-    hasInit.current = true;
+    if (!ready || !gsap) return;
 
     // Skip on touch / reduced motion
     if (window.matchMedia('(pointer: coarse)').matches) return;
@@ -21,6 +22,7 @@ export default function MicroInteractions() {
 
     const cleanups: (() => void)[] = [];
 
+    const bind = () => {
     // ── 3D Tilt on cards ──
     const tiltSelectors = '.glass-panel, .stat-card, .timeline-item-shell, .feature-card, .support-card, .about-link-card';
     const tiltElements = document.querySelectorAll<HTMLElement>(tiltSelectors);
@@ -106,11 +108,16 @@ export default function MicroInteractions() {
         gsap.set(el, { clearProps: 'x,y' });
       });
     });
+    };
+
+    // Let the new route's DOM settle before querying it.
+    const bindTimer = window.setTimeout(bind, 240);
 
     return () => {
+      window.clearTimeout(bindTimer);
       cleanups.forEach((fn) => fn());
     };
-  }, [ready, gsap]);
+  }, [ready, gsap, pathname]);
 
   return null;
 }

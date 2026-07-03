@@ -26,7 +26,21 @@ const networkLinks = [
 export default function SiteFooter() {
   return (
     <footer className="site-footer" data-section-theme="footer">
-      <div className="page-gutter mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 py-12 md:grid-cols-12 md:gap-6 md:py-14">
+      {/* ── Big CTA moment ── */}
+      <div className="footer-cta page-gutter mx-auto w-full max-w-7xl">
+        <span className="footer-cta-ghost" aria-hidden="true">mm.</span>
+        <p className="footer-cta-kicker" data-motion="footer-rise" style={motionDelay(20)}>
+          Next step
+        </p>
+        <p className="footer-cta-line" data-motion="footer-rise" style={motionDelay(100)}>
+          Building something worth believing?{' '}
+          <a href="mailto:mina@olunix.com" className="footer-cta-link" data-magnetic>
+            Say hello.
+          </a>
+        </p>
+      </div>
+
+      <div className="page-gutter mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 border-t border-[var(--stroke-soft)] py-12 md:grid-cols-12 md:gap-6 md:py-14">
         <div className="md:col-span-5 lg:col-span-6" data-motion="footer-rise" style={motionDelay(40)}>
           <p className="brand-mark brand-mark--footer">mm.</p>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-muted)]">

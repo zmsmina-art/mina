@@ -10,8 +10,10 @@ import WritingSection from '@/components/home/WritingSection';
 import ContactSection from '@/components/home/ContactSection';
 import ProofSection from '@/components/home/ProofSection';
 import SectionChoreography from '@/components/home/SectionChoreography';
+import HomeScrubScenes from '@/components/home/HomeScrubScenes';
 import SectionRail from '@/components/home/SectionRail';
 import ScriptDivider from '@/components/home/ScriptDivider';
+import PullQuote from '@/components/home/PullQuote';
 
 export const metadata: Metadata = {
   title: 'Mina Mankarious — Deal Partner PM at Boardy | Founder of Olunix, Toronto',
@@ -31,6 +33,7 @@ export default function Home() {
 
       <main id="main-content" className="page-enter marketing-main site-theme pt-16">
         <SectionChoreography />
+        <HomeScrubScenes />
         <SectionRail />
         <HomeHero />
         <AuthoritySection />
@@ -38,6 +41,14 @@ export default function Home() {
         <ScriptDivider />
         <WritingSection displayedArticles={displayedArticles} totalArticles={allArticles.length} />
         <WorkSection />
+        <PullQuote
+          quote={
+            <>
+              The founders who win aren&apos;t louder —{' '}
+              <em>they&apos;re easier to believe.</em>
+            </>
+          }
+        />
         <EducationSection />
         <ServiceSection />
         <ScriptDivider />

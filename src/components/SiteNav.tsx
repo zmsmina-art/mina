@@ -58,7 +58,7 @@ export default function SiteNav() {
         aria-label="Main navigation"
       >
         <div className="site-nav-inner page-gutter">
-          <Link href="/" aria-label="Mina Mankarious — Home" className="site-nav-brand">
+          <Link href="/" aria-label="Mina Mankarious — Home" className="site-nav-brand" data-magnetic>
             mm.
           </Link>
 
@@ -69,6 +69,7 @@ export default function SiteNav() {
                 href={item.href}
                 className={`site-nav-link ${i === desktopActive ? 'site-nav-link--active' : ''}`}
                 aria-current={i === desktopActive ? 'page' : undefined}
+                data-magnetic
               >
                 {item.label}
               </Link>

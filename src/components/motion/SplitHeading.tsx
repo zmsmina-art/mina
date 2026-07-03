@@ -42,33 +42,56 @@ export default function SplitHeading({
     const el = containerRef.current;
     if (!el || !ready || !gsap || !ScrollTrigger) return;
 
-    // Split text into spans
+    // Split text into spans. Chars are grouped into per-word wrappers with
+    // `white-space: nowrap` so lines can only break between words — bare
+    // inline-block char spans would let the browser break mid-word on
+    // narrow (mobile) viewports.
     const originalText = text;
     el.setAttribute('aria-label', originalText);
-
-    let units: string[];
-    if (mode === 'chars') {
-      units = originalText.split('');
-    } else {
-      units = originalText.split(/(\s+)/);
-    }
 
     el.innerHTML = '';
     const spans: HTMLSpanElement[] = [];
 
-    units.forEach((unit) => {
+    const makeSpace = () => {
       const span = document.createElement('span');
       span.style.display = 'inline-block';
       span.setAttribute('aria-hidden', 'true');
+      span.innerHTML = '&nbsp;';
+      return span;
+    };
 
-      if (unit === ' ' || /^\s+$/.test(unit)) {
-        span.innerHTML = '&nbsp;';
-      } else {
-        span.textContent = unit;
-        spans.push(span);
+    const words = originalText.split(/(\s+)/);
+
+    words.forEach((word) => {
+      if (word === '' ) return;
+      if (/^\s+$/.test(word)) {
+        el.appendChild(makeSpace());
+        return;
       }
 
-      el.appendChild(span);
+      if (mode === 'chars') {
+        const wordWrap = document.createElement('span');
+        wordWrap.style.display = 'inline-block';
+        wordWrap.style.whiteSpace = 'nowrap';
+        wordWrap.setAttribute('aria-hidden', 'true');
+
+        word.split('').forEach((char) => {
+          const span = document.createElement('span');
+          span.style.display = 'inline-block';
+          span.textContent = char;
+          spans.push(span);
+          wordWrap.appendChild(span);
+        });
+
+        el.appendChild(wordWrap);
+      } else {
+        const span = document.createElement('span');
+        span.style.display = 'inline-block';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = word;
+        spans.push(span);
+        el.appendChild(span);
+      }
     });
 
     const ctx = gsap.context(() => {
