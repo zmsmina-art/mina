@@ -77,7 +77,7 @@ export default function HomeHero() {
 
         <div className="hero-center">
           <p className="hero-kicker" data-motion="rise" style={motionDelay(120)}>
-            Deal Partner PM, Boardy &nbsp;&middot;&nbsp; Founder, Olunix
+            PM &amp; GTM, Boardy &nbsp;&middot;&nbsp; Founder &amp; CEO, Olunix
           </p>
 
           <div className="hero-mark" data-motion="rise" style={motionDelay(160)}>
@@ -101,7 +101,7 @@ export default function HomeHero() {
           />
 
           <p className="hero-lead" data-motion="rise" style={motionDelay(440)}>
-            Running the Deal Partner program at Boardy. Founder of Olunix, helping
+            Running the Deal Partner program at Boardy. Founder &amp; CEO of Olunix, helping
             technical founders find commercial traction.
           </p>
 

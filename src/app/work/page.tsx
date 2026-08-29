@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
+        url: 'https://minamankarious.com/api/og/profile',
         width: 1200,
         height: 630,
         alt: 'Work - Case Studies by Mina Mankarious & Olunix',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     site: '@minamankarious',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
+        url: 'https://minamankarious.com/api/og/profile',
         alt: 'Work - Case Studies by Mina Mankarious & Olunix',
       },
     ],

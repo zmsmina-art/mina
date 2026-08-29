@@ -1,6 +1,6 @@
 # Mina Mankarious — Personal Website
 
-> Mina Mankarious is the Founder and CEO of Olunix, a Toronto-based firm helping AI startups with positioning, growth systems, and founder-led marketing.
+> Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.
 
 ## Site Structure
 
@@ -21,11 +21,13 @@
 
 ## About the Author
 
-Mina Mankarious is a Canadian entrepreneur born in Egypt, currently in his final year studying Automotive Engineering Technology at McMaster University in Hamilton, Ontario. He founded Olunix in September 2024 and works predominantly with AI startups on positioning, growth systems, and founder-led marketing. He is also a Deal Partner at Boardy and a Ministry Intern at Hope Bible Church in Oakville.
+Mina Mankarious is a Canadian entrepreneur born in Egypt, currently in his final year studying Automotive Engineering Technology at McMaster University in Hamilton, Ontario. He founded Olunix in September 2024 and works predominantly with AI startups on positioning, growth systems, and founder-led marketing. He is PM & GTM at Boardy, where he runs the Deal Partner program, and a Ministry Intern at Hope Bible Church in Oakville.
 
 ## Contact
 
 - Email: mina@olunix.com
 - LinkedIn: https://www.linkedin.com/in/mina-mankarious
-- X/Twitter: https://x.com/olmnix
+- X/Twitter: https://x.com/minamankarious
 - Company: https://olunix.com
+- Crunchbase: https://www.crunchbase.com/person/mina-mankarious
+- TheOrg: https://theorg.com/org/boardy/org-chart/mina-mankarious

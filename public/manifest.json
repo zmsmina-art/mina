@@ -1,7 +1,7 @@
 {
-  "name": "Mina Mankarious — Founder & CEO of Olunix",
+  "name": "Mina Mankarious — PM & GTM at Boardy | Founder & CEO of Olunix",
   "short_name": "Mina Mankarious",
-  "description": "Mina Mankarious is the Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing from Toronto.",
+  "description": "Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050507",
@@ -38,7 +38,7 @@
   ],
   "screenshots": [
     {
-      "src": "/api/og",
+      "src": "/api/og/profile",
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",

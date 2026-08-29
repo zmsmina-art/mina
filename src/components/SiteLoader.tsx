@@ -8,11 +8,22 @@ type Phase = 'loading' | 'reveal' | 'done';
  * SiteLoader — first-visit intro. Draws the cursive "mm." signature while a
  * counter climbs to 100, then wipes upward to reveal the page. Shows once per
  * tab session; collapses instantly under prefers-reduced-motion.
+ *
+ * Renders nothing until mounted. Next.js server-renders client components, so
+ * without this gate the loader's initial state ("mm.", "000", "Loading") was
+ * baked into the HTML payload ahead of the real page copy — Googlebot was
+ * extracting "mm. 000Loading" as the opening text of the document. The intro
+ * is a post-hydration animation anyway, so nothing visual changes.
  */
 export default function SiteLoader() {
   const [phase, setPhase] = useState<Phase>('loading');
   const [pct, setPct] = useState(0);
+  const [mounted, setMounted] = useState(false);
   const rafRef = useRef(0);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,7 +64,7 @@ export default function SiteLoader() {
     return () => clearTimeout(t);
   }, [phase]);
 
-  if (phase === 'done') return null;
+  if (!mounted || phase === 'done') return null;
 
   return (
     <div className={`site-loader ${phase === 'reveal' ? 'site-loader--reveal' : ''}`} aria-hidden="true">

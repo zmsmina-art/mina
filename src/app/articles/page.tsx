@@ -5,7 +5,7 @@ import { getArticleSummaries } from '@/data/articles';
 export const metadata: Metadata = {
   title: 'Articles — Mina Mankarious on AI Startups, Marketing & Growth',
   description:
-    'Essays and insights on AI startup marketing, entrepreneurship, and growth strategy. Written by Mina Mankarious, Deal Partner PM at Boardy and Founder of Olunix.',
+    'Essays and insights on AI startup marketing, entrepreneurship, and growth strategy. Written by Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix.',
   alternates: {
     canonical: 'https://minamankarious.com/articles',
   },
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
+        url: 'https://minamankarious.com/api/og/profile',
         width: 1200,
         height: 630,
         alt: 'Mina Mankarious articles and insights',
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     creator: '@minamankarious',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
+        url: 'https://minamankarious.com/api/og/profile',
         alt: 'Mina Mankarious articles and insights',
       },
     ],
@@ -70,7 +70,7 @@ export default function ArticlesPage() {
     '@id': 'https://minamankarious.com/articles/#blog',
     name: 'Articles by Mina Mankarious',
     description:
-      'Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious, Deal Partner PM at Boardy and Founder of Olunix.',
+      'Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix.',
     url: 'https://minamankarious.com/articles',
     publisher: {
       '@type': 'Person',

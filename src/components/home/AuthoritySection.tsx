@@ -67,7 +67,7 @@ export default function AuthoritySection() {
           <div className="about-portrait" data-motion="rise" style={motionDelay(40)}>
             <Image
               src="/headshot.webp"
-              alt="Mina Mankarious — Deal Partner PM at Boardy and Founder of Olunix"
+              alt="Mina Mankarious — PM & GTM at Boardy and Founder & CEO of Olunix"
               width={420}
               height={520}
               className="about-portrait-img"
@@ -79,7 +79,7 @@ export default function AuthoritySection() {
             <CardGlow />
             <div className="relative z-[1] grid gap-4">
               <p>
-                I&apos;m the Deal Partner Program Manager at <span className="text-[var(--text-primary)]">Boardy</span>, running onboarding, relationships, and activation across the partner network. I&apos;m also the Founder of <span className="text-[var(--text-primary)]">Olunix</span>, working with AI startups on strategic clarity and execution.
+                I&apos;m PM &amp; GTM at <span className="text-[var(--text-primary)]">Boardy</span>, running onboarding, relationships, and activation across the partner network. I&apos;m also Founder &amp; CEO of <span className="text-[var(--text-primary)]">Olunix</span>, working with AI startups on strategic clarity and execution.
               </p>
               <p>
                 My operating style blends technical systems thinking with narrative design, shaped by real-world execution at <span className="text-[var(--text-primary)]">Toyota</span>, founder work at <span className="text-[var(--text-primary)]">Olunix</span>, and ecosystem building through <span className="text-[var(--text-primary)]">Boardy</span>.

@@ -967,7 +967,7 @@ export async function GET(request: NextRequest) {
                   textTransform: 'uppercase',
                 }}
               >
-                Deal Partner PM, Boardy · Founder, Olunix
+                PM & GTM, Boardy · Founder, Olunix
               </div>
             </div>
 

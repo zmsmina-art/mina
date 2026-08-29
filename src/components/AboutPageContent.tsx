@@ -20,7 +20,7 @@ const milestones = [
   { year: '2022', text: 'Joined Toyota, two years in frontline operations' },
   { year: '2024', text: 'Founded Olunix (originally GrowByte Media)' },
   { year: '2025', text: 'Ministry intern at Hope Bible Church' },
-  { year: '2026', text: 'Deal Partner Program Manager at Boardy, final year at McMaster' },
+  { year: '2026', text: 'PM & GTM at Boardy, final year at McMaster' },
 ];
 
 export default function AboutPageContent() {
@@ -80,7 +80,7 @@ export default function AboutPageContent() {
                 data-motion="rise"
                 style={motionDelay(300)}
               >
-                Deal Partner PM at{' '}
+                PM &amp; GTM at{' '}
                 <a
                   href="https://boardy.ai"
                   target="_blank"
@@ -89,7 +89,7 @@ export default function AboutPageContent() {
                 >
                   Boardy
                 </a>
-                {' '}&amp; Founder of{' '}
+                {' '}&amp; Founder &amp; CEO of{' '}
                 <a
                   href="https://olunix.com"
                   target="_blank"

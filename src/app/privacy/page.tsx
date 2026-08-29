@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
+        url: 'https://minamankarious.com/api/og/profile',
         width: 1200,
         height: 630,
         alt: 'Mina Mankarious',
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     creator: '@minamankarious',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
+        url: 'https://minamankarious.com/api/og/profile',
         alt: 'Mina Mankarious',
       },
     ],

@@ -79,8 +79,11 @@ const nextConfig = {
   },
   async headers() {
     return [
-      {
-        source: '/api/og',
+      // OG image routes must be embeddable by third-party scrapers
+      // (Google, Slack, X, LinkedIn), so they opt out of same-origin CORP.
+      // Covers /api/og and its sub-routes, e.g. /api/og/profile.
+      ...['/api/og', '/api/og/:path*'].map((source) => ({
+        source,
         headers: [
           ...securityHeaders.filter(
             (h) => h.key !== 'Cross-Origin-Resource-Policy'
@@ -90,7 +93,7 @@ const nextConfig = {
             value: 'cross-origin',
           },
         ],
-      },
+      })),
       {
         source: '/brief/ovix',
         headers: securityHeaders.map((h) =>

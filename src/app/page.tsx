@@ -16,9 +16,9 @@ import ScriptDivider from '@/components/home/ScriptDivider';
 import PullQuote from '@/components/home/PullQuote';
 
 export const metadata: Metadata = {
-  title: 'Mina Mankarious — Deal Partner PM at Boardy | Founder of Olunix, Toronto',
+  title: 'Mina Mankarious — PM & GTM at Boardy | Founder & CEO of Olunix, Toronto',
   description:
-    'Mina Mankarious is the Deal Partner Program Manager at Boardy and Founder of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
+    'Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
   alternates: {
     canonical: 'https://minamankarious.com',
   },

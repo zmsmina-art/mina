@@ -4,21 +4,21 @@ import BookingPageClient from '@/components/BookingPageClient';
 export const metadata: Metadata = {
   title: 'Book a Call with Mina Mankarious — AI Startup Strategy',
   description:
-    'Schedule a 30-minute strategy call with Mina Mankarious, Deal Partner Program Manager at Boardy and Founder of Olunix. Discuss positioning, growth, or business development.',
+    'Schedule a 30-minute strategy call with Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix. Discuss positioning, growth, or business development.',
   alternates: {
     canonical: 'https://minamankarious.com/book',
   },
   openGraph: {
     title: 'Book a Call with Mina Mankarious — AI Startup Strategy',
     description:
-      'Schedule a 30-minute strategy call with Mina Mankarious, Deal Partner Program Manager at Boardy and Founder of Olunix. Discuss positioning, growth, or business development.',
+      'Schedule a 30-minute strategy call with Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix. Discuss positioning, growth, or business development.',
     url: 'https://minamankarious.com/book',
     siteName: 'Mina Mankarious',
     locale: 'en_US',
     type: 'website',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
+        url: 'https://minamankarious.com/api/og/profile',
         width: 1200,
         height: 630,
         alt: 'Book a Call with Mina Mankarious',
@@ -29,10 +29,10 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Book a Call with Mina Mankarious — AI Startup Strategy',
     description:
-      'Schedule a 30-minute strategy call with Mina Mankarious, Deal Partner Program Manager at Boardy and Founder of Olunix. Discuss positioning, growth, or business development.',
+      'Schedule a 30-minute strategy call with Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix. Discuss positioning, growth, or business development.',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
+        url: 'https://minamankarious.com/api/og/profile',
         alt: 'Book a Call with Mina Mankarious',
       },
     ],

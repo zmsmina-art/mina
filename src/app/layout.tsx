@@ -51,12 +51,12 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.json',
   title: {
-    default: 'Mina Mankarious — Deal Partner PM at Boardy | Founder of Olunix, Toronto',
+    default: 'Mina Mankarious — PM & GTM at Boardy | Founder & CEO of Olunix, Toronto',
     template: '%s | Mina Mankarious',
   },
   applicationName: 'Mina Mankarious',
   description:
-    'Mina Mankarious is the Deal Partner Program Manager at Boardy and Founder of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
+    'Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
   keywords: [
     'Mina Mankarious',
     'Olunix',
@@ -73,33 +73,33 @@ export const metadata: Metadata = {
   classification: 'Portfolio',
   referrer: 'strict-origin-when-cross-origin',
   openGraph: {
-    title: 'Mina Mankarious — Deal Partner PM at Boardy | Founder of Olunix, Toronto',
+    title: 'Mina Mankarious — PM & GTM at Boardy | Founder & CEO of Olunix, Toronto',
     description:
-      'Mina Mankarious is the Deal Partner Program Manager at Boardy and Founder of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
+      'Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
     url: 'https://minamankarious.com',
     siteName: 'Mina Mankarious',
     locale: 'en_US',
     type: 'profile',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
+        url: 'https://minamankarious.com/api/og/profile',
         width: 1200,
         height: 630,
-        alt: 'Mina Mankarious - Deal Partner PM at Boardy and Founder of Olunix',
+        alt: 'Mina Mankarious - PM & GTM at Boardy and Founder & CEO of Olunix',
         type: 'image/png',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Mina Mankarious — Deal Partner PM at Boardy | Founder of Olunix',
+    title: 'Mina Mankarious — PM & GTM at Boardy | Founder & CEO of Olunix',
     description:
-      'Mina Mankarious is the Deal Partner Program Manager at Boardy and Founder of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
+      'Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
     site: '@minamankarious',
     images: [
       {
-        url: 'https://minamankarious.com/api/og',
-        alt: 'Mina Mankarious - Deal Partner PM at Boardy and Founder of Olunix',
+        url: 'https://minamankarious.com/api/og/profile',
+        alt: 'Mina Mankarious - PM & GTM at Boardy and Founder & CEO of Olunix',
       },
     ],
     creator: '@minamankarious',
@@ -164,140 +164,11 @@ export default function RootLayout({
     },
   };
 
-  const personSchema = {
-    '@type': 'Person',
-    '@id': 'https://minamankarious.com/#person',
-    name: 'Mina Mankarious',
-    givenName: 'Mina',
-    familyName: 'Mankarious',
-    alternateName: 'Mina M. Mankarious',
-    url: 'https://minamankarious.com',
-    mainEntityOfPage: {
-      '@id': 'https://minamankarious.com',
-    },
-    image: [
-      {
-        '@type': 'ImageObject',
-        '@id': 'https://minamankarious.com/#primaryimage',
-        url: 'https://minamankarious.com/headshot.webp',
-        contentUrl: 'https://minamankarious.com/headshot.webp',
-        width: 900,
-        height: 1200,
-        caption: 'Mina Mankarious - Deal Partner PM at Boardy and Founder of Olunix',
-      },
-      {
-        '@type': 'ImageObject',
-        url: 'https://minamankarious.com/api/og',
-        contentUrl: 'https://minamankarious.com/api/og',
-        width: 1200,
-        height: 630,
-        caption: 'Mina Mankarious - Deal Partner PM at Boardy and Founder of Olunix',
-      },
-    ],
-    jobTitle: 'Deal Partner Program Manager',
-    description:
-      'Mina Mankarious is the Deal Partner Program Manager at Boardy and Founder of Olunix, helping AI startups with positioning and growth. Based in Toronto.',
-    nationality: {
-      '@type': 'Country',
-      name: 'Canada',
-    },
-    birthPlace: {
-      '@type': 'Place',
-      name: 'Egypt',
-    },
-    worksFor: [
-      { '@id': 'https://olunix.com/#organization' },
-      {
-        '@type': 'Organization',
-        name: 'Boardy',
-        url: 'https://boardy.com',
-        description: 'AI-powered networking platform for founders',
-      },
-    ],
-    alumniOf: [
-      {
-        '@type': 'CollegeOrUniversity',
-        name: 'McMaster University',
-        url: 'https://www.mcmaster.ca',
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: 'Hamilton',
-          addressRegion: 'Ontario',
-          addressCountry: 'CA',
-        },
-      },
-    ],
-    hasCredential: {
-      '@type': 'EducationalOccupationalCredential',
-      credentialCategory: 'degree',
-      educationalLevel: 'Bachelor',
-      about: {
-        '@type': 'DefinedTerm',
-        name: 'Automotive Engineering Technology',
-      },
-      recognizedBy: {
-        '@type': 'CollegeOrUniversity',
-        name: 'McMaster University',
-        url: 'https://www.mcmaster.ca',
-      },
-    },
-    hasOccupation: [
-      {
-        '@type': 'Occupation',
-        name: 'Deal Partner Program Manager',
-        occupationalCategory: 'Business Development',
-        description: 'Running onboarding, relationships, and activation across the partner network at Boardy',
-      },
-      {
-        '@type': 'Occupation',
-        name: 'Deal Partner',
-        occupationalCategory: 'Business Development',
-        description: 'Building founder connections and business development pathways at Boardy',
-      },
-    ],
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Toronto',
-      addressRegion: 'Ontario',
-      addressCountry: 'CA',
-    },
-    email: 'mina@olunix.com',
-    knowsAbout: [
-      'Marketing Strategy',
-      'Business Consulting',
-      'Startup Growth',
-      'Founder-Led Marketing',
-      'AI Startup Marketing',
-      'Positioning Strategy',
-      'Automotive Engineering',
-      'Growth Systems',
-    ],
-    knowsLanguage: [
-      {
-        '@type': 'Language',
-        name: 'English',
-        alternateName: 'en',
-      },
-      {
-        '@type': 'Language',
-        name: 'Arabic',
-        alternateName: 'ar',
-      },
-    ],
-    gender: 'Male',
-    sameAs: [
-      'https://www.linkedin.com/in/mina-mankarious',
-      'https://x.com/minamankarious',
-      'https://olunix.com',
-      'https://olunix.com/founder',
-      'https://github.com/zmsmina-art',
-      'https://www.youtube.com/@Mankariouss',
-      'https://www.crunchbase.com/person/mina-mankarious',
-      'https://mankarious.medium.com',
-      'https://minamankarious.substack.com',
-      'https://www.wikidata.org/wiki/Q138001904',
-    ],
-  };
+  // NOTE: the canonical Person entity (https://minamankarious.com/#person)
+  // is defined ONCE, on /about (src/app/about/page.tsx). Everything below
+  // references it by @id only. Do not redefine it here — a Person node
+  // repeated on every route is the duplication that muddies entity
+  // resolution.
 
   const websiteSchema = {
     '@type': 'WebSite',
@@ -305,7 +176,7 @@ export default function RootLayout({
     url: 'https://minamankarious.com',
     name: 'Mina Mankarious',
     alternateName: ['Mina Mankarious Portfolio', 'minamankarious.com'],
-    description: 'Official website of Mina Mankarious, Deal Partner Program Manager at Boardy and Founder of Olunix.',
+    description: 'Official website of Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix.',
     publisher: {
       '@id': 'https://minamankarious.com/#person',
     },
@@ -317,7 +188,7 @@ export default function RootLayout({
   };
 
   const siteNavigationElements = [
-    { name: 'About', url: 'https://minamankarious.com/about', description: 'About Mina Mankarious — Deal Partner PM at Boardy, Founder of Olunix' },
+    { name: 'About', url: 'https://minamankarious.com/about', description: 'About Mina Mankarious — PM & GTM at Boardy, Founder & CEO of Olunix' },
     { name: 'Work', url: 'https://minamankarious.com/work', description: 'Case studies by Mina Mankarious & Olunix' },
     { name: 'Articles', url: 'https://minamankarious.com/articles', description: 'Essays on AI startup marketing, entrepreneurship, and growth strategy' },
     { name: 'Positioning Grader', url: 'https://minamankarious.com/positioning-grader', description: 'Grade your AI startup positioning — free tool' },
@@ -414,7 +285,7 @@ export default function RootLayout({
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@graph': [organizationSchema, personSchema, vantageSchema, websiteSchema, serviceSchema, ...siteNavigationElements],
+    '@graph': [organizationSchema, vantageSchema, websiteSchema, serviceSchema, ...siteNavigationElements],
   };
 
   return (
@@ -432,6 +303,7 @@ export default function RootLayout({
         <link rel="me" href="https://mankarious.medium.com" />
         <link rel="me" href="https://minamankarious.substack.com" />
         <link rel="me" href="https://www.crunchbase.com/person/mina-mankarious" />
+        <link rel="me" href="https://theorg.com/org/boardy/org-chart/mina-mankarious" />
         <link rel="me" href="https://www.wikidata.org/wiki/Q138001904" />
         <link rel="alternate" type="application/rss+xml" title="Mina Mankarious" href="/feed.xml" />
       </head>
