@@ -1,15 +1,15 @@
 import { Metadata } from 'next';
 import NewsletterPageClient from '@/components/NewsletterPageClient';
+import { profile, portraitSchema } from '@/lib/profile';
+
+const description =
+  'Notes from Mina Mankarious on building Olunix and Vantage, positioning, entrepreneurship, and the lessons behind the work. A letter, occasionally.';
 
 export const metadata: Metadata = {
-  title: 'Newsletter — Mina Mankarious on Entrepreneurship, Marketing & Growth',
-  description:
-    'Subscribe to Mina Mankarious\u2019s newsletter for essays on AI startup growth, marketing strategy, and entrepreneurship. Frameworks from Olunix, lessons from building, and early access to new writing.',
+  title: 'Newsletter',
+  description,
   alternates: {
     canonical: 'https://minamankarious.com/newsletter',
-    languages: {
-      'en-US': 'https://minamankarious.com/newsletter',
-    },
   },
   robots: {
     index: true,
@@ -17,32 +17,31 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Newsletter | Mina Mankarious',
-    description:
-      'Essays on entrepreneurship, marketing strategy, and building businesses worth talking about.',
+    description,
     url: 'https://minamankarious.com/newsletter',
     siteName: 'Mina Mankarious',
+    locale: 'en_CA',
     type: 'website',
     images: [
       {
-        url: 'https://minamankarious.com/api/og?type=newsletter',
-        width: 1200,
-        height: 630,
-        alt: 'Mina Mankarious Newsletter — Entrepreneurship, Marketing & Growth',
-        type: 'image/png',
+        url: profile.portrait,
+        width: 900,
+        height: 1200,
+        alt: 'Mina Mankarious, author of the newsletter',
+        type: 'image/webp',
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'Newsletter | Mina Mankarious',
-    description:
-      'Essays on entrepreneurship, marketing strategy, and building businesses worth talking about.',
+    description,
     site: '@minamankarious',
     creator: '@minamankarious',
     images: [
       {
-        url: 'https://minamankarious.com/api/og?type=newsletter',
-        alt: 'Mina Mankarious Newsletter — Entrepreneurship, Marketing & Growth',
+        url: profile.portrait,
+        alt: 'Mina Mankarious, author of the newsletter',
       },
     ],
   },
@@ -55,18 +54,20 @@ export default function NewsletterPage() {
     '@id': 'https://minamankarious.com/newsletter#webpage',
     url: 'https://minamankarious.com/newsletter',
     name: 'Newsletter | Mina Mankarious',
-    description:
-      'Subscribe to essays on entrepreneurship, marketing strategy, and building businesses worth talking about.',
-    inLanguage: 'en-US',
-    primaryImageOfPage: {
-      '@type': 'ImageObject',
-      url: 'https://minamankarious.com/api/og?type=newsletter',
-      width: 1200,
-      height: 630,
-    },
-    dateModified: '2026-02-19',
+    description,
+    inLanguage: 'en-CA',
+    primaryImageOfPage: { '@id': portraitSchema['@id'] },
+    dateModified: '2026-09-11',
     mainEntity: {
-      '@id': 'https://minamankarious.com/#person',
+      '@type': 'CreativeWorkSeries',
+      '@id': `${profile.url}/newsletter#newsletter`,
+      name: `${profile.name}’s newsletter`,
+      url: `${profile.url}/newsletter`,
+      description,
+      inLanguage: 'en-CA',
+      author: { '@id': profile.id },
+      publisher: { '@id': profile.id },
+      image: { '@id': portraitSchema['@id'] },
     },
     isPartOf: {
       '@id': 'https://minamankarious.com/#website',

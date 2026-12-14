@@ -313,7 +313,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
                   <p className="command-label mb-2">Public Roast Scorecard</p>
                   <p
                     className="text-[clamp(2.9rem,10vw,5rem)] leading-none"
-                    style={{ color: scoreColor(shared.s), fontFamily: 'var(--font-cormorant)' }}
+                    style={{ color: scoreColor(shared.s), fontFamily: 'var(--mm-sans)' }}
                   >
                     {shared.s}
                     <span className="ml-2 text-base text-[var(--text-dim)]">/100</span>
@@ -463,7 +463,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
               </p>
               <p
                 className="roast-hero-line relative mt-6 text-[clamp(2.5rem,7vw,4rem)] font-bold leading-tight text-white"
-                style={{ fontFamily: 'var(--font-cormorant, Cormorant Garamond, Georgia, serif)' }}
+                style={{ fontFamily: 'var(--mm-sans)' }}
               >
                 {result.roastLine}
               </p>
@@ -472,7 +472,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
                 <div className="roast-hero-scoregroup">
                   <p
                     className="roast-hero-score text-[clamp(2.8rem,9vw,4.5rem)] leading-none"
-                    style={{ color: scoreColor(result.score), fontFamily: 'var(--font-cormorant)' }}
+                    style={{ color: scoreColor(result.score), fontFamily: 'var(--mm-sans)' }}
                   >
                     {result.score}
                   </p>
@@ -525,7 +525,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
                       className="rounded-xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.02)] p-4"
                     >
                       <p className="text-site-kicker text-[var(--text-dim)]">{dimension.label}</p>
-                      <p className="mt-2 text-2xl" style={{ color: scoreColor(dimension.score), fontFamily: 'var(--font-cormorant)' }}>
+                      <p className="mt-2 text-2xl" style={{ color: scoreColor(dimension.score), fontFamily: 'var(--mm-sans)' }}>
                         {dimension.score}
                         <span className="ml-1 text-xs text-[var(--text-dim)]">/100</span>
                       </p>

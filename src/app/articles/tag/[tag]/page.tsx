@@ -1,9 +1,17 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { notFound } from 'next/navigation';
-import ArticleCard from '@/components/ArticleCard';
-import { getAllTags, slugifyTag, getTagFromSlug, getArticlesByTag } from '@/data/articles';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { notFound } from "next/navigation";
+import ArticleCard from "@/components/ArticleCard";
+import {
+  getAllTags,
+  slugifyTag,
+  getTagFromSlug,
+  getArticlesByTag,
+} from "@/data/articles";
+
+// Tag archives are defined by the published article catalogue.
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getAllTags().map((tag) => ({ tag: slugifyTag(tag) }));
@@ -16,11 +24,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { tag: tagSlug } = await params;
   const tag = getTagFromSlug(tagSlug);
-  if (!tag) return {};
+  if (!tag) notFound();
 
   const articles = getArticlesByTag(tag);
-  const title = `${tag} Articles — Mina Mankarious`;
-  const description = `${articles.length} article${articles.length !== 1 ? 's' : ''} on ${tag.toLowerCase()} by Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix.`;
+  const title = `${tag} Articles`;
+  const description = `${articles.length} article${articles.length !== 1 ? "s" : ""} on ${tag.toLowerCase()} by Mina Mankarious, founder of Olunix and creator of Vantage.`;
+  const image = {
+    url: `https://minamankarious.com/api/og?title=${encodeURIComponent(title)}&excerpt=${encodeURIComponent(description)}`,
+    width: 1200,
+    height: 630,
+    alt: title,
+    type: "image/png",
+  };
 
   return {
     title,
@@ -32,23 +47,17 @@ export async function generateMetadata({
       title,
       description,
       url: `https://minamankarious.com/articles/tag/${tagSlug}`,
-      siteName: 'Mina Mankarious',
-      type: 'website',
-      images: [
-        {
-          url: `https://minamankarious.com/api/og?title=${encodeURIComponent(tag + ' Articles')}&excerpt=${encodeURIComponent(description)}`,
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
+      siteName: "Mina Mankarious",
+      type: "website",
+      images: [image],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       title,
       description,
-      site: '@minamankarious',
-      creator: '@minamankarious',
+      site: "@minamankarious",
+      creator: "@minamankarious",
+      images: [image],
     },
   };
 }
@@ -65,23 +74,23 @@ export default async function TagPage({
   const articles = getArticlesByTag(tag);
 
   const breadcrumbJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
     itemListElement: [
       {
-        '@type': 'ListItem',
+        "@type": "ListItem",
         position: 1,
-        name: 'Home',
-        item: 'https://minamankarious.com',
+        name: "Home",
+        item: "https://minamankarious.com",
       },
       {
-        '@type': 'ListItem',
+        "@type": "ListItem",
         position: 2,
-        name: 'Articles',
-        item: 'https://minamankarious.com/articles',
+        name: "Articles",
+        item: "https://minamankarious.com/articles",
       },
       {
-        '@type': 'ListItem',
+        "@type": "ListItem",
         position: 3,
         name: tag,
         item: `https://minamankarious.com/articles/tag/${tagSlug}`,
@@ -90,20 +99,20 @@ export default async function TagPage({
   };
 
   const collectionJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    '@id': `https://minamankarious.com/articles/tag/${tagSlug}#collection`,
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `https://minamankarious.com/articles/tag/${tagSlug}#collection`,
     name: `${tag} Articles by Mina Mankarious`,
     description: `Articles on ${tag.toLowerCase()} by Mina Mankarious.`,
     url: `https://minamankarious.com/articles/tag/${tagSlug}`,
     isPartOf: {
-      '@id': 'https://minamankarious.com/articles/#blog',
+      "@id": "https://minamankarious.com/articles/#blog",
     },
     mainEntity: {
-      '@type': 'ItemList',
+      "@type": "ItemList",
       numberOfItems: articles.length,
       itemListElement: articles.map((article, i) => ({
-        '@type': 'ListItem',
+        "@type": "ListItem",
         position: i + 1,
         url: `https://minamankarious.com/articles/${article.slug}`,
         name: article.title,
@@ -124,9 +133,9 @@ export default async function TagPage({
       <main
         id="main-content"
         data-section-theme="articles"
-        className="page-enter marketing-main site-theme page-gutter pb-20 pt-28 md:pb-24 md:pt-32"
+        className="mm-tag-page mm-wrap"
       >
-        <div className="mx-auto max-w-4xl">
+        <div className="mm-tag-content">
           <Link
             href="/articles"
             className="mb-8 inline-flex items-center gap-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
@@ -135,19 +144,22 @@ export default async function TagPage({
             All articles
           </Link>
 
-          <header className="mb-10">
-            <h1 className="mobile-tight-title mb-2 text-[clamp(2.1rem,9.6vw,2.7rem)] text-[var(--text-primary)] md:mb-3 md:text-5xl">
-              {tag}
-            </h1>
-            <p className="text-[var(--text-muted)]">
-              {articles.length} article{articles.length !== 1 ? 's' : ''} on {tag.toLowerCase()} by Mina Mankarious.
+          <header className="mm-page-heading">
+            <h1>{tag}</h1>
+            <p className="mm-lede">
+              {articles.length} article{articles.length !== 1 ? "s" : ""} on{" "}
+              {tag.toLowerCase()} by Mina Mankarious.
             </p>
           </header>
 
-          <ul className="space-y-6">
+          <ul className="mm-article-list">
             {articles.map((article, index) => (
               <li key={article.slug}>
-                <ArticleCard article={article} index={index} headingLevel="h2" />
+                <ArticleCard
+                  article={article}
+                  index={index}
+                  headingLevel="h2"
+                />
               </li>
             ))}
           </ul>
@@ -155,7 +167,7 @@ export default async function TagPage({
           <div className="mt-12">
             <div className="site-divider mb-6" />
             <p className="text-sm text-[var(--text-dim)]">
-              Browse more topics:{' '}
+              Browse more topics:{" "}
               {getAllTags()
                 .filter((t) => t !== tag)
                 .map((t, i, arr) => (
@@ -166,7 +178,7 @@ export default async function TagPage({
                     >
                       {t}
                     </Link>
-                    {i < arr.length - 1 ? ', ' : ''}
+                    {i < arr.length - 1 ? ", " : ""}
                   </span>
                 ))}
             </p>

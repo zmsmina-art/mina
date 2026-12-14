@@ -1,59 +1,41 @@
-import type { Metadata } from 'next';
-import { getArticleSummaries } from '@/data/articles';
-import HomeHero from '@/components/home/HomeHero';
-import AuthoritySection from '@/components/home/AuthoritySection';
-import WorkSection from '@/components/home/WorkSection';
-import EducationSection from '@/components/home/EducationSection';
-import ServiceSection from '@/components/home/ServiceSection';
-
-import WritingSection from '@/components/home/WritingSection';
-import ContactSection from '@/components/home/ContactSection';
-import ProofSection from '@/components/home/ProofSection';
-import SectionChoreography from '@/components/home/SectionChoreography';
-import HomeScrubScenes from '@/components/home/HomeScrubScenes';
-import SectionRail from '@/components/home/SectionRail';
-import ScriptDivider from '@/components/home/ScriptDivider';
-import PullQuote from '@/components/home/PullQuote';
-
-export const metadata: Metadata = {
-  title: 'Mina Mankarious — PM & GTM at Boardy | Founder & CEO of Olunix, Toronto',
-  description:
-    'Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
-  alternates: {
-    canonical: 'https://minamankarious.com',
-  },
-};
+import { ArrowUpRight } from "lucide-react";
+import { profile, portraitSchema, vantageSchema } from "@/lib/profile";
+import GlassNavigation from "@/components/home/GlassNavigation";
+import "./home.css";
 
 export default function Home() {
-  const allArticles = getArticleSummaries();
-  const displayedArticles = allArticles.slice(0, 3);
-
   return (
-    <div className="relative z-[3]">
+    <main id="main-content" className="mm-home">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebPage",
+                "@id": `${profile.url}/#webpage`,
+                url: profile.url,
+                name: profile.title,
+                description: profile.description,
+                mainEntity: { "@id": profile.id },
+                primaryImageOfPage: { "@id": portraitSchema["@id"] },
+                isPartOf: { "@id": `${profile.url}/#website` },
+                inLanguage: "en-CA",
+              },
+              vantageSchema,
+            ],
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
 
-      <main id="main-content" className="page-enter marketing-main site-theme pt-16">
-        <SectionChoreography />
-        <HomeScrubScenes />
-        <SectionRail />
-        <HomeHero />
-        <AuthoritySection />
-        <ProofSection />
-        <ScriptDivider />
-        <WritingSection displayedArticles={displayedArticles} totalArticles={allArticles.length} />
-        <WorkSection />
-        <PullQuote
-          quote={
-            <>
-              The founders who win aren&apos;t louder —{' '}
-              <em>they&apos;re easier to believe.</em>
-            </>
-          }
-        />
-        <EducationSection />
-        <ServiceSection />
-        <ScriptDivider />
-        <ContactSection />
-      </main>
-    </div>
+      <h1 id="home-name" className="mm-home-name">Mina Mankarious</h1>
+      <section className="mm-glass-landing" aria-labelledby="home-name">
+        <GlassNavigation />
+        <a href="mailto:mina@olunix.com" className="mm-home-contact">
+          Let’s talk <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      </section>
+    </main>
   );
 }

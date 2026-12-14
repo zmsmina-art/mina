@@ -7,14 +7,11 @@ const MotionRuntime = dynamic(() => import('@/components/MotionRuntime'), { ssr:
 
 const MicroInteractions = dynamic(() => import('@/components/motion/MicroInteractions'), { ssr: false });
 
-const PageVeil = dynamic(() => import('@/components/navigation/PageVeil'), { ssr: false });
-
 export default function LayoutRuntime() {
   return (
     <GSAPProvider>
       <MotionRuntime />
       <MicroInteractions />
-      <PageVeil />
     </GSAPProvider>
   );
 }

@@ -42,56 +42,33 @@ export default function SplitHeading({
     const el = containerRef.current;
     if (!el || !ready || !gsap || !ScrollTrigger) return;
 
-    // Split text into spans. Chars are grouped into per-word wrappers with
-    // `white-space: nowrap` so lines can only break between words — bare
-    // inline-block char spans would let the browser break mid-word on
-    // narrow (mobile) viewports.
+    // Split text into spans
     const originalText = text;
     el.setAttribute('aria-label', originalText);
+
+    let units: string[];
+    if (mode === 'chars') {
+      units = originalText.split('');
+    } else {
+      units = originalText.split(/(\s+)/);
+    }
 
     el.innerHTML = '';
     const spans: HTMLSpanElement[] = [];
 
-    const makeSpace = () => {
+    units.forEach((unit) => {
       const span = document.createElement('span');
       span.style.display = 'inline-block';
       span.setAttribute('aria-hidden', 'true');
-      span.innerHTML = '&nbsp;';
-      return span;
-    };
 
-    const words = originalText.split(/(\s+)/);
-
-    words.forEach((word) => {
-      if (word === '' ) return;
-      if (/^\s+$/.test(word)) {
-        el.appendChild(makeSpace());
-        return;
-      }
-
-      if (mode === 'chars') {
-        const wordWrap = document.createElement('span');
-        wordWrap.style.display = 'inline-block';
-        wordWrap.style.whiteSpace = 'nowrap';
-        wordWrap.setAttribute('aria-hidden', 'true');
-
-        word.split('').forEach((char) => {
-          const span = document.createElement('span');
-          span.style.display = 'inline-block';
-          span.textContent = char;
-          spans.push(span);
-          wordWrap.appendChild(span);
-        });
-
-        el.appendChild(wordWrap);
+      if (unit === ' ' || /^\s+$/.test(unit)) {
+        span.innerHTML = '&nbsp;';
       } else {
-        const span = document.createElement('span');
-        span.style.display = 'inline-block';
-        span.setAttribute('aria-hidden', 'true');
-        span.textContent = word;
+        span.textContent = unit;
         spans.push(span);
-        el.appendChild(span);
       }
+
+      el.appendChild(span);
     });
 
     const ctx = gsap.context(() => {

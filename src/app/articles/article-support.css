@@ -1,0 +1,36 @@
+/* Runtime portal and CTA layout shared by the current article components.
+   Markdown, quotes, code, sharing, newsletter and TOC use mm-* styles. */
+.reading-progress-shell {
+  position: fixed;
+  top: 73px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--mm-rule);
+  z-index: 108;
+  pointer-events: none;
+}
+.reading-progress {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: var(--mm-blue);
+  transition: transform .1s linear;
+  pointer-events: none;
+}
+.article-end-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.25rem;
+}
+.tweetable-quote { position: relative; }
+@media (max-width: 800px) {
+  .reading-progress-shell { top: 65px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress { transition: none; }
+}

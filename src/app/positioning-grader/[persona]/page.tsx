@@ -4,6 +4,9 @@ import { FAQ_ITEMS } from '@/data/positioning-grader';
 import { decodeResult } from '@/lib/positioning-grader';
 import { getPersonaBySlug, getAllPersonaSlugs } from '@/data/positioning-grader-personas';
 import PositioningGraderClient from '@/components/PositioningGraderClient';
+import { profile } from '@/lib/profile';
+
+export const dynamicParams = false;
 
 type Props = {
   params: Promise<{ persona: string }>;
@@ -17,7 +20,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { persona: slug } = await params;
   const persona = getPersonaBySlug(slug);
-  if (!persona) return { title: 'Not Found' };
+  if (!persona) notFound();
 
   const sp = await searchParams;
   const encoded = typeof sp.r === 'string' ? sp.r : undefined;
@@ -25,7 +28,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
   const title = shared
     ? `${shared.n} scored ${shared.g} on positioning — Grade yours`
-    : persona.seo.title;
+    : persona.seo.title.replace(/\s*[|—]\s*Mina Mankarious$/, '');
   const description = shared
     ? `${shared.n} got a ${shared.g} (${shared.s}/100) on the positioning grader. See how your headline stacks up.`
     : persona.seo.description;
@@ -35,7 +38,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const ogParams = shared
     ? `?type=positioning&grade=${encodeURIComponent(shared.g)}&score=${shared.s}&name=${encodeURIComponent(shared.n)}&tier=${encodeURIComponent(shared.t)}&d=${encodeURIComponent(shared.d)}`
     : '';
-  const ogUrl = `https://minamankarious.com/api/og${ogParams}`;
+  const image = {
+    url: shared ? `${profile.url}/api/og${ogParams}` : profile.portrait,
+    width: shared ? 1200 : 900,
+    height: shared ? 630 : 1200,
+    type: shared ? 'image/png' : 'image/webp',
+    alt: shared ? `${persona.displayName} Positioning Grader` : 'Mina Mankarious, creator of the Positioning Grader',
+  };
 
   return {
     title,
@@ -52,15 +61,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       url: canonicalUrl,
       siteName: 'Mina Mankarious',
       type: 'website',
-      images: [{ url: ogUrl, width: 1200, height: 630, alt: `${persona.displayName} Positioning Grader` }],
+      images: [image],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: shared ? 'summary_large_image' : 'summary',
       title,
       description,
       creator: '@minamankarious',
       site: '@minamankarious',
-      images: [{ url: ogUrl, alt: `${persona.displayName} Positioning Grader` }],
+      images: [image],
     },
   };
 }

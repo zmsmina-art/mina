@@ -1,0 +1,91 @@
+/* A single glass sculpture is the landing page and its navigation. */
+.mm-page-shell:has(> .mm-home) {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 0;
+}
+.mm-home {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  background: #040306;
+}
+.mm-home::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse 38% 48% at 50% 50%, #170d202d, transparent 80%);
+}
+.mm-home-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mm-glass-landing {
+  --glass-size: min(68vw, calc(100svh - 240px), 640px);
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  height: 100%;
+}
+.mm-glass-landing .mm-glass-stage {
+  position: absolute;
+  top: calc(50% + 28px);
+  left: 50%;
+  width: var(--glass-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.mm-home-contact {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 0;
+  border-bottom: 1px solid #5a416b66;
+  transform: translateX(-50%);
+  color: #f4eff8;
+  font: 500 16px/1.5 var(--mm-sans);
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.mm-home-contact:hover { border-color: #b29ac3; color: #fff; }
+.mm-home-contact svg { transition: transform .2s; }
+.mm-home-contact:hover svg { transform: translate(2px, -2px); }
+.mm-page-shell:has(> .mm-home) > .mm-landing-footer {
+  background: #040306;
+  border-top-color: #17121f;
+  color: #b1a7bb;
+  font-size: 12px;
+}
+@media (max-width: 800px) {
+  .mm-glass-landing { --glass-size: min(94vw, calc(100svh - 210px), 430px); }
+  .mm-home::before { background: radial-gradient(ellipse 64% 36% at 50% 50%, #170d2028, transparent 80%); }
+}
+@media (max-height: 420px) {
+  .mm-glass-landing { --glass-size: min(54vw, calc(100svh - 136px), 430px); }
+  .mm-glass-landing .mm-glass-stage { top: calc(50% - 3px); }
+  .mm-home-contact { bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-home *, .mm-home::before, .mm-home *::before, .mm-home *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

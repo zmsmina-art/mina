@@ -1,102 +1,128 @@
-'use client';
+/* eslint-disable @next/next/no-html-link-for-pages -- The redesigned home is a standalone HTML document and requires full navigation. */
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import type { LucideIcon } from 'lucide-react';
-import { User, Briefcase, BookOpen, Mail } from 'lucide-react';
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { ArrowUpRight, Plus } from "lucide-react";
+import "./site-chrome.css";
 
-type NavItem = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-};
-
-const desktopNavItems: NavItem[] = [
-  { label: 'About', href: '/about', icon: User },
-  { label: 'Work', href: '/work', icon: Briefcase },
-  { label: 'Articles', href: '/articles', icon: BookOpen },
-  { label: 'Newsletter', href: '/newsletter', icon: Mail },
+const links = [
+  { label: "Work", href: "/work" },
+  { label: "Writing", href: "/articles" },
+  { label: "About", href: "/about" },
 ];
-
-const mobileNavItems: NavItem[] = [
-  { label: 'About', href: '/about', icon: User },
-  { label: 'Work', href: '/work', icon: Briefcase },
-  { label: 'Articles', href: '/articles', icon: BookOpen },
-  { label: 'Newsletter', href: '/newsletter', icon: Mail },
-];
-
-function getActiveIndex(items: NavItem[], pathname: string): number {
-  return items.findIndex(
-    (item) => pathname === item.href || pathname.startsWith(item.href + '/')
-  );
-}
 
 export default function SiteNav() {
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(pathname !== '/');
-  const desktopActive = getActiveIndex(desktopNavItems, pathname);
-  const mobileActive = getActiveIndex(mobileNavItems, pathname);
+  const menu = useRef<HTMLDetailsElement>(null);
+
+  const closeMenu = () => {
+    if (menu.current) menu.current.open = false;
+  };
+  const isCurrent = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
-    if (pathname !== '/') {
-      setIsScrolled(true);
-      return;
-    }
-
-    const onScroll = () => setIsScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    if (menu.current) menu.current.open = false;
   }, [pathname]);
 
+  useEffect(() => {
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (
+        menu.current?.open &&
+        event.target instanceof Node &&
+        !menu.current.contains(event.target)
+      ) {
+        menu.current.open = false;
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && menu.current?.open) {
+        const focusWasInMenu = menu.current.contains(document.activeElement);
+        menu.current.open = false;
+        if (focusWasInMenu) menu.current.querySelector("summary")?.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 801px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches && menu.current) menu.current.open = false;
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    document.addEventListener("keydown", closeOnEscape);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      document.removeEventListener("keydown", closeOnEscape);
+      desktop.removeEventListener("change", closeOnDesktop);
+    };
+  }, []);
+
+  if (pathname === "/") return null;
+
   return (
-    <>
-      {/* ── Desktop nav ── */}
-      <nav
-        className={`site-nav ${isScrolled ? 'site-nav--scrolled' : ''}`}
-        aria-label="Main navigation"
-      >
-        <div className="site-nav-inner page-gutter">
-          <Link href="/" aria-label="Mina Mankarious — Home" className="site-nav-brand" data-magnetic>
-            mm.
-          </Link>
-
-          <div className="site-nav-links hidden md:flex">
-            {desktopNavItems.map((item, i) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`site-nav-link ${i === desktopActive ? 'site-nav-link--active' : ''}`}
-                aria-current={i === desktopActive ? 'page' : undefined}
-                data-magnetic
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </nav>
-
-      {/* ── Mobile bottom dock ── */}
-      <div className="site-mobile-dock md:hidden" aria-label="Site sections">
-        <div className="site-mobile-pill">
-          {mobileNavItems.map((item, i) => {
-            const Icon = item.icon;
+    <header className="mm-chrome-header">
+      <nav className="mm-chrome-nav mm-wrap" aria-label="Main navigation">
+        <a
+          className="mm-chrome-brand"
+          href="/"
+          aria-label="Mina Mankarious — Home"
+          onClick={closeMenu}
+        >
+          <Image
+            className="mm-chrome-mark"
+            src="/monogram.svg"
+            alt=""
+            width={64}
+            height={32}
+            unoptimized
+          />
+        </a>
+        <div className="mm-chrome-nav-links">
+          {links.map((link) => {
+            const NavigationLink = link.href === "/articles" ? "a" : Link;
             return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`site-mobile-item ${i === mobileActive ? 'site-mobile-item--active' : ''}`}
-                aria-current={i === mobileActive ? 'page' : undefined}
+              <NavigationLink
+                key={link.href}
+                href={link.href}
+                aria-current={isCurrent(link.href) ? "page" : undefined}
               >
-                <Icon size={20} />
-                <span className="site-mobile-label">{item.label}</span>
-              </Link>
+                {link.label}
+              </NavigationLink>
             );
           })}
         </div>
-      </div>
-    </>
+        <details className="mm-chrome-menu" ref={menu}>
+          <summary>
+            Menu <Plus size={20} aria-hidden="true" />
+          </summary>
+          <div className="mm-chrome-menu-panel">
+            {links.map((link) => {
+              const NavigationLink = link.href === "/articles" ? "a" : Link;
+              return (
+                <NavigationLink
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isCurrent(link.href) ? "page" : undefined}
+                  onClick={closeMenu}
+                >
+                  {link.label}
+                  <ArrowUpRight size={22} aria-hidden="true" />
+                </NavigationLink>
+              );
+            })}
+            <Link
+              href="/newsletter"
+              aria-current={isCurrent("/newsletter") ? "page" : undefined}
+              onClick={closeMenu}
+            >
+              Newsletter
+              <ArrowUpRight size={22} aria-hidden="true" />
+            </Link>
+          </div>
+        </details>
+      </nav>
+    </header>
   );
 }

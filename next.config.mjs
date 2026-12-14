@@ -59,7 +59,58 @@ const securityHeaders = [
   },
 ];
 
+// Reviewed static pages, served ahead of their former Next page routes.
+const redesignedRoutes = [
+  "/about",
+  "/work",
+  "/",
+  "/articles",
+  "/articles/building-a-business-in-toronto-as-a-student",
+  "/articles/from-engineering-to-marketing-why-systems-thinking-matters",
+  "/articles/good-content-doesnt-win",
+  "/articles/grounded-before-you-reach",
+  "/articles/hi-im-mina",
+  "/articles/how-ai-startups-should-think-about-marketing",
+  "/articles/how-to-position-your-ai-startup-when-everything-sounds-the-same",
+  "/articles/how-we-rebranded-from-growbyte-to-olunix",
+  "/articles/ive-been-in-marketing-since-i-was-10",
+  "/articles/marketing-cant-be-quick-dopamine",
+  "/articles/marketing-vs-consulting-what-startups-need",
+  "/articles/most-ai-startups-will-die-with-great-products",
+  "/articles/olunix-vantage-is-live",
+  "/articles/seo-vs-paid-ads-which-should-your-startup-prioritize",
+  "/articles/tag/ai",
+  "/articles/tag/branding",
+  "/articles/tag/building",
+  "/articles/tag/business",
+  "/articles/tag/consulting",
+  "/articles/tag/engineering",
+  "/articles/tag/entrepreneurship",
+  "/articles/tag/faith",
+  "/articles/tag/marketing",
+  "/articles/tag/olunix",
+  "/articles/tag/personal",
+  "/articles/tag/positioning",
+  "/articles/tag/product-launch",
+  "/articles/tag/startups",
+  "/articles/tag/strategy",
+  "/articles/tag/toronto",
+  "/articles/the-brain-of-a-marketer-who-built-an-app",
+  "/articles/the-head-of-a-marketer-engineer-and-app-developer",
+  "/articles/the-marketing-consulting-playbook-nobody-will-publish",
+  "/articles/the-pursuit-of-something-better",
+  "/articles/what-i-learned-from-my-first-10-clients",
+  "/articles/what-is-marketing-systems-engineering",
+  "/articles/what-nobody-tells-you-before-you-hire-a-marketing-consultant",
+  "/articles/why-i-built-a-startup-roaster",
+  "/articles/why-i-dont-sell-hard",
+  "/articles/why-most-startups-waste-money-on-marketing",
+  "/articles/you-are-not-too-far-gone",
+  "/articles/your-marketing-isnt-broken-it-was-never-engineered"
+];
+
 const nextConfig = {
+  devIndicators: false,
   // Keep dev and prod build artifacts separate to avoid chunk corruption
   // when `next dev` and `next build` are run in the same workspace.
   distDir: isDev ? '.next-dev' : '.next',
@@ -68,8 +119,19 @@ const nextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  async rewrites() {
+    return {
+      beforeFiles: redesignedRoutes.map((source) => ({
+        source,
+        destination: `/_redesign${source === "/" ? "" : source}/index.html`,
+      })),
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
+      { source: "/media-kit", destination: "/media", permanent: true },
       {
         source: '/fan-controller',
         destination: '/fan-controller/index.html',
@@ -79,6 +141,11 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        source: '/(.*)',
+        headers: securityHeaders,
+      },
+
       // OG image routes must be embeddable by third-party scrapers
       // (Google, Slack, X, LinkedIn), so they opt out of same-origin CORP.
       // Covers /api/og and its sub-routes, e.g. /api/og/profile.
@@ -94,6 +161,13 @@ const nextConfig = {
           },
         ],
       })),
+      // Public identity photographs must also work when embedded by crawlers.
+      ...['/headshot.webp', '/headshot.jpg'].map((source) => ({
+        source,
+        headers: [
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+        ],
+      })),
       {
         source: '/brief/ovix',
         headers: securityHeaders.map((h) =>
@@ -101,10 +175,6 @@ const nextConfig = {
             ? { ...h, value: 'camera=(), microphone=(self), geolocation=()' }
             : h
         ),
-      },
-      {
-        source: '/(.*)',
-        headers: securityHeaders,
       },
     ];
   },

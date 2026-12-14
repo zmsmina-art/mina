@@ -1,70 +1,12 @@
-'use client';
-
-import { useEffect, useRef } from 'react';
-import { useGSAPContext } from '@/components/motion/GSAPProvider';
-
 /**
  * A section seam that reads as a "rung" on the page spine: a content-width
- * hairline plus a calligraphic flourish riding its centre. When GSAP is
- * available the ink draws with scroll (scrubbed, so scrolling back un-draws
- * it); otherwise the original `data-motion` CSS transition draws it once on
- * reveal. Its left end lines up with the spine's node tick, so it belongs to
- * the same linework.
+ * hairline that draws across when scrolled into view, with a calligraphic
+ * flourish riding its centre. Its left end lines up with the spine's node tick,
+ * so it belongs to the same linework. Decorative; reveal driven by `data-motion`.
  */
 export default function ScriptDivider() {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const { ready, gsap, ScrollTrigger } = useGSAPContext();
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || !ready || !gsap || !ScrollTrigger) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const path = root.querySelector<SVGPathElement>('.script-divider-path');
-    const rule = root.querySelector<HTMLElement>('.script-divider-rule');
-    const dots = root.querySelectorAll<SVGCircleElement>('.script-divider-dot');
-    if (!path || !rule) return;
-
-    const length = path.getTotalLength();
-    root.classList.add('script-divider--scrub');
-    path.style.strokeDasharray = `${length}`;
-
-    const ctx = gsap.context(() => {
-      const scrollTrigger = {
-        trigger: root,
-        start: 'top 96%',
-        end: 'top 56%',
-        scrub: 0.7,
-      };
-
-      gsap.fromTo(rule, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger });
-      gsap.fromTo(
-        path,
-        { strokeDashoffset: length },
-        { strokeDashoffset: 0, ease: 'none', scrollTrigger: { ...scrollTrigger } },
-      );
-      if (dots.length > 0) {
-        gsap.fromTo(
-          dots,
-          { opacity: 0 },
-          {
-            opacity: 0.85,
-            ease: 'none',
-            scrollTrigger: { trigger: root, start: 'top 72%', end: 'top 56%', scrub: 0.7 },
-          },
-        );
-      }
-    }, root);
-
-    return () => {
-      ctx.revert();
-      root.classList.remove('script-divider--scrub');
-      path.style.strokeDasharray = '';
-    };
-  }, [ready, gsap, ScrollTrigger]);
-
   return (
-    <div ref={rootRef} className="script-divider page-gutter" data-motion="fade" aria-hidden="true">
+    <div className="script-divider page-gutter" data-motion="fade" aria-hidden="true">
       <div className="script-divider-inner">
         <span className="script-divider-rule" />
         <svg

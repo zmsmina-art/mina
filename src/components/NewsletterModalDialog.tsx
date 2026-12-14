@@ -184,7 +184,7 @@ export function NewsletterModal({
                     </motion.div>
                     <h3
                       className="mb-2 text-2xl text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--font-cormorant, 'Cormorant Garamond'), var(--font-eb-garamond, 'EB Garamond'), Georgia, serif" }}
+                      style={{ fontFamily: "var(--mm-sans)" }}
                     >
                       You&rsquo;re in.
                     </h3>
@@ -219,7 +219,7 @@ export function NewsletterModal({
 
                     <motion.h3
                       className="mb-2 mt-5 text-[clamp(1.6rem,5vw,2rem)] leading-[1.1] text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--font-cormorant, 'Cormorant Garamond'), var(--font-eb-garamond, 'EB Garamond'), Georgia, serif" }}
+                      style={{ fontFamily: "var(--mm-sans)" }}
                       initial={{ opacity: 0, y: enterY }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(1)}

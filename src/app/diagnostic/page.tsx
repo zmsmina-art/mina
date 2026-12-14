@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { decodeDiagnosticShare } from '@/lib/diagnostic';
 import DiagnosticPageClient from '@/components/DiagnosticPageClient';
+import { profile } from '@/lib/profile';
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -24,7 +25,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const ogParams = shared
     ? `?type=diagnostic&score=${shared.s}&tier=${encodeURIComponent(shared.t)}&stage=${encodeURIComponent(shared.st)}&b=${encodeURIComponent(shared.b)}`
     : '';
-  const ogUrl = `https://minamankarious.com/api/og${ogParams}`;
+  const image = {
+    url: shared ? `${profile.url}/api/og${ogParams}` : profile.portrait,
+    width: shared ? 1200 : 900,
+    height: shared ? 630 : 1200,
+    type: shared ? 'image/png' : 'image/webp',
+    alt: shared ? 'AI Startup GTM Diagnostic by Mina Mankarious' : 'Mina Mankarious, creator of the GTM Diagnostic',
+  };
 
   return {
     title,
@@ -45,27 +52,15 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       url: 'https://minamankarious.com/diagnostic',
       siteName: 'Mina Mankarious',
       type: 'website',
-      images: [
-        {
-          url: ogUrl,
-          width: 1200,
-          height: 630,
-          alt: 'AI Startup GTM Diagnostic by Mina Mankarious',
-        },
-      ],
+      images: [image],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: shared ? 'summary_large_image' : 'summary',
       title,
       description,
       creator: '@minamankarious',
       site: '@minamankarious',
-      images: [
-        {
-          url: ogUrl,
-          alt: 'AI Startup GTM Diagnostic by Mina Mankarious',
-        },
-      ],
+      images: [image],
     },
   };
 }

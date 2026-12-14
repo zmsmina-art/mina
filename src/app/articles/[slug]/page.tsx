@@ -2,6 +2,30 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getArticleBySlug, getAllArticlesSorted, getRelatedArticles } from '@/data/articles';
 import ArticlePageClient from '@/components/ArticlePageClient';
+import { profile } from '@/lib/profile';
+
+export const dynamicParams = false;
+
+// Reviewed, representative images that also appear in these articles' bodies.
+// Articles without an appropriate content image omit this optional schema field.
+const articleImages: Record<string, { path: string; width: number; height: number }> = {
+  'your-marketing-isnt-broken-it-was-never-engineered': {
+    path: '/marketing-not-engineered.png', width: 1408, height: 768,
+  },
+  'the-pursuit-of-something-better': {
+    path: '/toronto-night.webp', width: 1200, height: 673,
+  },
+  'hi-im-mina': {
+    path: '/mina-mankarious-headshot.webp', width: 781, height: 771,
+  },
+};
+
+const author = {
+  '@type': 'Person',
+  '@id': profile.id,
+  name: profile.name,
+  url: `${profile.url}/about`,
+};
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -37,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
       section: article.tags[0],
-      authors: ['Mina Mankarious'],
+      authors: [`${profile.url}/about`],
       tags: article.tags,
       images: [
         {
@@ -73,49 +97,36 @@ export default async function ArticlePage({ params }: Props) {
     notFound();
   }
 
-  const ogImageUrl = `https://minamankarious.com/api/og?title=${encodeURIComponent(article.title)}&excerpt=${encodeURIComponent(article.excerpt)}`;
+  const articleUrl = `${profile.url}/articles/${article.slug}`;
+  const contentImage = articleImages[article.slug];
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
+    '@id': `${articleUrl}#article`,
     headline: article.title,
     description: article.excerpt,
-    image: {
+    image: contentImage ? {
       '@type': 'ImageObject',
-      url: ogImageUrl,
-      width: 1200,
-      height: 630,
-    },
+      url: `${profile.url}${contentImage.path}`,
+      width: contentImage.width,
+      height: contentImage.height,
+    } : undefined,
     datePublished: article.publishedAt,
     dateModified: article.updatedAt,
-    author: {
-      '@type': 'Person',
-      '@id': 'https://minamankarious.com/#person',
-      name: 'Mina Mankarious',
-      url: 'https://minamankarious.com',
-    },
-    publisher: {
-      '@type': 'Organization',
-      '@id': 'https://olunix.com/#organization',
-      name: 'Olunix',
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://minamankarious.com/olunix.svg',
-        width: 200,
-        height: 200,
-      },
-    },
+    author,
+    publisher: author,
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://minamankarious.com/articles/${article.slug}`,
+      '@id': articleUrl,
     },
-    url: `https://minamankarious.com/articles/${article.slug}`,
+    url: articleUrl,
     keywords: article.tags.join(', '),
-    inLanguage: 'en-US',
+    inLanguage: 'en-CA',
     wordCount: article.content.split(/\s+/).length,
     timeRequired: `PT${parseInt(article.readingTime)}M`,
     isPartOf: {
-      '@id': 'https://minamankarious.com/#website',
+      '@id': `${profile.url}/articles/#blog`,
     },
   };
 
@@ -148,11 +159,11 @@ export default async function ArticlePage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, '\\u003c') }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
       />
       <ArticlePageClient article={article} relatedArticles={getRelatedArticles(article.slug, 3)} />
     </>

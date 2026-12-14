@@ -1,0 +1,51 @@
+/* Small shared rules still used by error pages, article CTAs and booking.
+   The former theme/components/responsive sheets load only on legacy routes. */
+.marketing-main { position: relative; isolation: isolate; }
+.page-gutter {
+  padding-left: max(var(--page-gutter-mobile), env(safe-area-inset-left));
+  padding-right: max(var(--page-gutter-mobile), env(safe-area-inset-right));
+}
+.section-block { padding-block: var(--section-y-mobile); }
+.accent-btn, .ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .48rem;
+  min-height: 44px;
+  padding: .68rem 1.14rem;
+  border: 1px solid var(--stroke-soft);
+  border-radius: 8px;
+  font-size: .8rem;
+  line-height: 1.4;
+  transition: color .2s, background-color .2s, border-color .2s;
+}
+.accent-btn { color: var(--text-primary); background: var(--bg-elev-2); }
+.ghost-btn { color: var(--text-muted); background: transparent; }
+.accent-btn:focus-visible, .ghost-btn:focus-visible {
+  outline: 2px solid var(--accent-gold-soft);
+  outline-offset: 3px;
+}
+.site-divider { width: 100%; height: 1px; background: var(--stroke-soft); }
+.booking-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='rgba(255,255,255,0.4)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+.booking-select option { background: #0b0b0b; color: #f3f1eb; }
+@media (min-width: 640px) {
+  .page-gutter {
+    padding-left: max(var(--page-gutter-tablet), env(safe-area-inset-left));
+    padding-right: max(var(--page-gutter-tablet), env(safe-area-inset-right));
+  }
+}
+@media (min-width: 768px) {
+  .page-gutter {
+    padding-left: max(var(--page-gutter-desktop), env(safe-area-inset-left));
+    padding-right: max(var(--page-gutter-desktop), env(safe-area-inset-right));
+  }
+  .section-block { padding-block: var(--section-y-desktop); }
+}
+@media (max-width: 390px) {
+  .mobile-tight-title { line-height: 1.08; letter-spacing: -.01em; }
+}

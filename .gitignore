@@ -39,6 +39,7 @@ next-env.d.ts
 # Source images (processed versions are in /public)
 *.png
 !public/*.png
+!public/projects/*.png
 !src/app/apple-icon.png
 
 # Dev artifacts
@@ -54,3 +55,13 @@ next-env.d.ts
 .unlighthouse-reports/
 docs/lighthouse/
 ._*
+
+# local screenshot output
+.shots/
+
+# Tracked images consumed by the published site
+!public/**/*.jpg
+!public/**/*.png
+
+# Local preview captures
+/previews/

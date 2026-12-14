@@ -3,8 +3,6 @@ import MmSignature from '@/components/MmSignature';
 import NowChip from '@/components/home/NowChip';
 import HeroMorph from '@/components/home/HeroMorph';
 import HeroFlowField from '@/components/home/HeroFlowField';
-import HeroDecoParallax from '@/components/home/HeroDecoParallax';
-import SplitHeading from '@/components/motion/SplitHeading';
 
 const heroLinks: {
   label: string;
@@ -44,22 +42,15 @@ export default function HomeHero() {
       </div>
       <HeroFlowField />
       <div className="hero-deco" aria-hidden="true">
-        <div className="hero-deco-layer" data-depth="14">
-          <span className="hero-ring hero-ring--1" />
-          <span className="hero-ring hero-ring--2" />
-          <span className="hero-ring hero-ring--3" />
-        </div>
-        <div className="hero-deco-layer" data-depth="7">
-          <span className="hero-vlabel hero-vlabel--left">Est. Toronto — Canada</span>
-          <span className="hero-vlabel hero-vlabel--right">Systems · Story · Execution</span>
-        </div>
-        <div className="hero-deco-layer" data-depth="26">
-          <span className="hero-plus hero-plus--a">+</span>
-          <span className="hero-plus hero-plus--b">+</span>
-          <span className="hero-plus hero-plus--c">+</span>
-        </div>
+        <span className="hero-ring hero-ring--1" />
+        <span className="hero-ring hero-ring--2" />
+        <span className="hero-ring hero-ring--3" />
+        <span className="hero-vlabel hero-vlabel--left">Est. Toronto — Canada</span>
+        <span className="hero-vlabel hero-vlabel--right">Systems · Story · Execution</span>
+        <span className="hero-plus hero-plus--a">+</span>
+        <span className="hero-plus hero-plus--b">+</span>
+        <span className="hero-plus hero-plus--c">+</span>
       </div>
-      <HeroDecoParallax />
 
       <div className="hero-frame">
         <span className="hero-corner hero-corner--tl" aria-hidden="true" />
@@ -77,7 +68,7 @@ export default function HomeHero() {
 
         <div className="hero-center">
           <p className="hero-kicker" data-motion="rise" style={motionDelay(120)}>
-            PM &amp; GTM, Boardy &nbsp;&middot;&nbsp; Founder &amp; CEO, Olunix
+            PM & GTM, Boardy &nbsp;&middot;&nbsp; Founder, Olunix
           </p>
 
           <div className="hero-mark" data-motion="rise" style={motionDelay(160)}>
@@ -88,20 +79,12 @@ export default function HomeHero() {
           </div>
           <HeroMorph />
 
-          <SplitHeading
-            as="h1"
-            text="Mina Mankarious"
-            mode="chars"
-            className="hero-name hero-name--split"
-            delay={0.36}
-            stagger={0.032}
-            duration={0.9}
-            y={16}
-            rotateX={-55}
-          />
+          <h1 className="hero-name" data-motion="rise" style={motionDelay(340)}>
+            Mina Mankarious
+          </h1>
 
           <p className="hero-lead" data-motion="rise" style={motionDelay(440)}>
-            Running the Deal Partner program at Boardy. Founder &amp; CEO of Olunix, helping
+            Running the Deal Partner program at Boardy. Founder & CEO of Olunix, helping
             technical founders find commercial traction.
           </p>
 
@@ -114,7 +97,6 @@ export default function HomeHero() {
                 rel="noopener noreferrer"
                 className={`hero-logo-btn hero-logo-btn--${link.variant}`}
                 aria-label={link.label}
-                data-magnetic
               >
                 <span className="hero-logo-glow" aria-hidden="true" />
                 <span className="hero-logo-mark">

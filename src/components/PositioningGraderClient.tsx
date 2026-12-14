@@ -166,7 +166,7 @@ function MiniGradeCard({ result, label }: { result: PositioningResult; label: st
   return (
     <div className="rounded-xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.02)] p-4 text-center">
       <p className="text-xs uppercase tracking-[0.14em] text-[var(--text-dim)]">{label}</p>
-      <p className="mt-1 text-[clamp(2rem,6vw,3rem)] font-semibold leading-none" style={{ color: gradeColor(result.grade.letter), fontFamily: 'var(--font-cormorant)' }}>
+      <p className="mt-1 text-[clamp(2rem,6vw,3rem)] font-semibold leading-none" style={{ color: gradeColor(result.grade.letter), fontFamily: 'var(--mm-sans)' }}>
         {result.grade.letter}
       </p>
       <p className="mt-1 text-lg text-[var(--text-primary)]">
@@ -474,7 +474,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
               className="rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] p-6 text-center sm:p-8"
             >
               <p className="command-label mb-1">Positioning Grade</p>
-              <p className="text-[clamp(3.5rem,10vw,6rem)] font-semibold leading-none" style={{ color: gradeColor(sharedResult.g), fontFamily: 'var(--font-cormorant)' }}>
+              <p className="text-[clamp(3.5rem,10vw,6rem)] font-semibold leading-none" style={{ color: gradeColor(sharedResult.g), fontFamily: 'var(--mm-sans)' }}>
                 {sharedResult.g}
               </p>
               <p className="mt-1 text-sm uppercase tracking-[0.14em] text-[var(--accent-purple-soft)]">{sharedResult.t}</p>
@@ -660,7 +660,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
               <article className="relative overflow-hidden rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] p-6 text-center sm:p-8">
                 <p className="command-label mb-1">Positioning Grade</p>
 
-                <p className="text-[clamp(3.5rem,10vw,6rem)] font-semibold leading-none" style={{ color: gradeColor(result.grade.letter), fontFamily: 'var(--font-cormorant)', animation: 'pg-pop 550ms cubic-bezier(0.16,1,0.3,1) 200ms both' }}>
+                <p className="text-[clamp(3.5rem,10vw,6rem)] font-semibold leading-none" style={{ color: gradeColor(result.grade.letter), fontFamily: 'var(--mm-sans)', animation: 'pg-pop 550ms cubic-bezier(0.16,1,0.3,1) 200ms both' }}>
                   {result.grade.letter}
                 </p>
 

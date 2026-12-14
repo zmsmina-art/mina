@@ -1,0 +1,18 @@
+# Ship only the application and its build configuration.
+*
+!src
+!src/**
+!public
+!public/**
+!package.json
+!bun.lock
+!next.config.mjs
+!postcss.config.mjs
+!tailwind.config.ts
+!tsconfig.json
+!next-env.d.ts
+!eslint.config.mjs
+!vercel.json
+
+!scripts
+!scripts/sync-profile-schema.mjs

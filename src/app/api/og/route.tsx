@@ -1,27 +1,21 @@
+import { loadOgFont } from '@/lib/og-assets';
 import { ImageResponse } from '@vercel/og';
 import { NextRequest } from 'next/server';
+import { profile } from '@/lib/profile';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 /* ------------------------------------------------------------------ */
-/*  Font loading — fetched once at edge cold-start, then cached        */
+/*  Font loading — bundled with the app, then cached        */
 /* ------------------------------------------------------------------ */
 
-const cormorantRegular = fetch(
-  new URL('https://fonts.gstatic.com/s/cormorantgaramond/v21/co3umX5slCNuHLi8bLeY9MK7whWMhyjypVO7abI26QOD_v86GnM.ttf')
-).then((res) => res.arrayBuffer());
+const cormorantRegular = loadOgFont('cormorant-regular.ttf');
 
-const cormorantSemiBold = fetch(
-  new URL('https://fonts.gstatic.com/s/cormorantgaramond/v21/co3umX5slCNuHLi8bLeY9MK7whWMhyjypVO7abI26QOD_iE9GnM.ttf')
-).then((res) => res.arrayBuffer());
+const cormorantSemiBold = loadOgFont('cormorant-semibold.ttf');
 
-const cormorantItalic = fetch(
-  new URL('https://fonts.gstatic.com/s/cormorantgaramond/v21/co3smX5slCNuHLi8bLeY9MK7whWMhyjYrGFEsdtdc62E6zd58jDOjw.ttf')
-).then((res) => res.arrayBuffer());
+const cormorantItalic = loadOgFont('cormorant-italic.ttf');
 
-const dmSansBlack = fetch(
-  new URL('https://fonts.gstatic.com/s/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwAC5thTg.ttf')
-).then((res) => res.arrayBuffer());
+const dmSansBlack = loadOgFont('dm-sans-black.ttf');
 
 /* ------------------------------------------------------------------ */
 /*  Dark atmospheric shell (default + newsletter)                      */
@@ -187,6 +181,17 @@ export async function GET(request: NextRequest) {
   const title = searchParams.get('title');
   const excerpt = searchParams.get('excerpt');
   const type = searchParams.get('type');
+
+  // Keep article/tool share cards; retired profile URLs resolve to the portrait.
+  if (!title && !['positioning', 'diagnostic', 'roast'].includes(type ?? '')) {
+    return new Response(null, {
+      status: 308,
+      headers: {
+        Location: profile.portrait,
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      },
+    });
+  }
 
   const [cormorantRegularData, cormorantSemiBoldData, cormorantItalicData, dmSansBlackData] =
     await Promise.all([cormorantRegular, cormorantSemiBold, cormorantItalic, dmSansBlack]);
@@ -826,241 +831,5 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  /* ---- Default / Profile OG ---- */
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          height: '100%',
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'relative',
-          overflow: 'hidden',
-          background: '#111114',
-        }}
-      >
-        {/* Background atmosphere — centered */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            display: 'flex',
-            background:
-              'radial-gradient(ellipse 80% 90% at 50% 40%, rgba(176,137,255,0.14), transparent 65%), ' +
-              'radial-gradient(ellipse 100% 80% at 50% 50%, rgba(255,255,255,0.05), transparent 70%)',
-          }}
-        />
-
-        {/* Top accent line */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: '3px',
-            display: 'flex',
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(176,137,255,0.7) 20%, rgba(255,255,255,0.6) 50%, rgba(176,137,255,0.5) 80%, transparent 100%)',
-          }}
-        />
-
-        {/* Decorative vertical line — left */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '48px',
-            left: '72px',
-            width: '1px',
-            height: '100px',
-            display: 'flex',
-            background:
-              'linear-gradient(180deg, rgba(255,255,255,0.35), rgba(176,137,255,0.2), transparent)',
-          }}
-        />
-
-        {/* Decorative corner — bottom right */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '48px',
-            right: '72px',
-            width: '60px',
-            height: '60px',
-            display: 'flex',
-            borderRight: '1px solid rgba(255,255,255,0.12)',
-            borderBottom: '1px solid rgba(255,255,255,0.12)',
-          }}
-        />
-
-        {/* Center content */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 56,
-            position: 'relative',
-          }}
-        >
-          {/* Headshot — circular */}
-          <div
-            style={{
-              display: 'flex',
-              width: 220,
-              height: 220,
-              borderRadius: '50%',
-              overflow: 'hidden',
-              border: '3px solid rgba(176,137,255,0.35)',
-              flexShrink: 0,
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://minamankarious.com/headshot.jpg"
-              alt=""
-              width={220}
-              height={220}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'center top',
-              }}
-            />
-          </div>
-
-          {/* Text block */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            {/* Kicker */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                marginBottom: 16,
-              }}
-            >
-              <div
-                style={{
-                  width: 24,
-                  height: '1px',
-                  display: 'flex',
-                  background: 'rgba(176,137,255,0.6)',
-                }}
-              />
-              <div
-                style={{
-                  fontSize: 15,
-                  fontFamily: 'Cormorant',
-                  fontWeight: 400,
-                  letterSpacing: '0.16em',
-                  color: 'rgba(255,255,255,0.6)',
-                  display: 'flex',
-                  textTransform: 'uppercase',
-                }}
-              >
-                PM & GTM, Boardy · Founder, Olunix
-              </div>
-            </div>
-
-            {/* Name */}
-            <div
-              style={{
-                fontSize: 72,
-                fontFamily: 'Cormorant',
-                fontWeight: 600,
-                color: '#ffffff',
-                lineHeight: 1.0,
-                letterSpacing: '-0.01em',
-                display: 'flex',
-              }}
-            >
-              Mina Mankarious
-            </div>
-
-            {/* Separator */}
-            <div
-              style={{
-                width: 48,
-                height: '1px',
-                display: 'flex',
-                background: 'rgba(255,255,255,0.3)',
-                marginTop: 20,
-                marginBottom: 18,
-              }}
-            />
-
-            {/* Description */}
-            <div
-              style={{
-                fontSize: 22,
-                fontFamily: 'Cormorant',
-                fontWeight: 400,
-                color: 'rgba(255,255,255,0.7)',
-                lineHeight: 1.45,
-                maxWidth: 520,
-                display: 'flex',
-              }}
-            >
-              Helping AI startups with positioning, growth systems, and founder-led marketing.
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom meta */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-            marginTop: 40,
-            position: 'relative',
-          }}
-        >
-          <div
-            style={{
-              fontSize: 15,
-              fontFamily: 'Cormorant',
-              fontWeight: 400,
-              color: 'rgba(255,255,255,0.4)',
-              display: 'flex',
-              letterSpacing: '0.06em',
-            }}
-          >
-            minamankarious.com
-          </div>
-          <div
-            style={{
-              width: 4,
-              height: 4,
-              display: 'flex',
-              borderRadius: '50%',
-              background: 'rgba(255,255,255,0.3)',
-            }}
-          />
-          <div
-            style={{
-              fontSize: 15,
-              fontFamily: 'Cormorant',
-              fontWeight: 400,
-              color: 'rgba(255,255,255,0.4)',
-              display: 'flex',
-              letterSpacing: '0.06em',
-            }}
-          >
-            Toronto, Canada
-          </div>
-        </div>
-      </div>
-    ),
-    { width: 1200, height: 630, fonts: darkFonts }
-  );
+  return new Response(null, { status: 308, headers: { Location: profile.portrait } });
 }

@@ -1,16 +1,17 @@
 # Mina Mankarious — Personal Website
 
-> Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.
+> Mina Mankarious is the founder of Olunix and creator of Vantage and Deal Partner Program Manager at Boardy, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.
 
 ## Site Structure
 
-- [Homepage](https://minamankarious.com): Overview, experience timeline, operating model, and selected writing.
+- [Homepage](https://minamankarious.com): Founder introduction, selected products, and writing.
 - [About](https://minamankarious.com/about): Background, credentials, and professional history.
-- [Work](https://minamankarious.com/work): Case studies showing real client outcomes.
+- [Media kit](https://minamankarious.com/media): Current biography, portrait downloads, and official profiles.
+- [Biography download](https://minamankarious.com/media/bio.txt): Plain-text short and longer biographies.
+- [Work](https://minamankarious.com/work): Products, ventures, and selected company and client work.
 - [Articles](https://minamankarious.com/articles): Essays on AI startup growth, positioning, marketing strategy, and entrepreneurship.
-- [Positioning Grader](https://minamankarious.com/positioning-grader): Free tool that scores AI startup headlines across clarity, specificity, differentiation, brevity, and value clarity using Gemini 2.0 Flash.
-- [Newsletter](https://minamankarious.com/newsletter): Weekly newsletter on AI startup growth and founder-led marketing.
-- [Book a Call](https://minamankarious.com/book): Schedule a free 30-minute strategy call.
+- [Positioning Grader](https://minamankarious.com/positioning-grader): Free tool that scores AI startup headlines across clarity, specificity, differentiation, brevity, and value clarity.
+- [Newsletter](https://minamankarious.com/newsletter): Occasional newsletter on AI startup growth and founder-led marketing.
 
 ## Key Articles
 
@@ -21,11 +22,10 @@
 
 ## About the Author
 
-Mina Mankarious is a Canadian entrepreneur born in Egypt, currently in his final year studying Automotive Engineering Technology at McMaster University in Hamilton, Ontario. He founded Olunix in September 2024 and works predominantly with AI startups on positioning, growth systems, and founder-led marketing. He is PM & GTM at Boardy, where he runs the Deal Partner program, and a Ministry Intern at Hope Bible Church in Oakville.
+Mina Mankarious is a Canadian entrepreneur born in Egypt, studying Automotive Engineering Technology at McMaster University in Hamilton, Ontario, with expected completion in December 2026. He founded Olunix in September 2024 and works predominantly with AI startups on positioning, growth systems, and founder-led marketing. He is Deal Partner Program Manager at Boardy, where he runs the Deal Partner program, and a Ministry Intern at Hope Bible Church in Oakville.
 
-## Contact
+## Official profiles
 
-- Email: mina@olunix.com
 - LinkedIn: https://www.linkedin.com/in/mina-mankarious
 - X/Twitter: https://x.com/minamankarious
 - Company: https://olunix.com

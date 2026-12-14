@@ -1,0 +1,995 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   The Clearing — homepage.
+
+   The page runs one argument in three movements:
+     A. the noise      a dense field of feed-slop that DELETES as you scroll
+     B. the ledger     what's left standing: the work, plain, black and white
+     C. the bloom      colour arrives, and the page hands itself to the reader
+
+   Scroll drives two numbers, both set on <html> by ClearingRuntime:
+     --p     0 → 1 across movement A (the clearing)
+     --warm  0 → 1 across movements B and C (colour arriving)
+
+   Fragment removal is NOT driven by --p in CSS. 260+ nodes recalculating
+   opacity every frame is how you jank a phone. The runtime toggles a .gone
+   class on only the delta each frame; CSS transitions do the rest.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@property --p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --warm {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.clearing-root {
+  --ink: #060606;
+  --paper: #ffffff;
+
+  /* One accent, pulled from the stage lighting in the closing photograph.
+     The colour payoff is carried by the photograph itself coming out of
+     grayscale — the type only needs a single note to answer it. */
+  --c-accent: #8b6bff;
+
+  --gutter: clamp(1.2rem, 5vw, 4rem);
+
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The homepage suppresses the site chrome. A nav bar on a page arguing
+   against attention-capture is a contradiction; it returns once the
+   clearing is done (see .home-cleared below). */
+body:has(.clearing-root) .site-loader,
+body:has(.clearing-root) .scroll-progress,
+body:has(.clearing-root) .ink-cursor,
+body:has(.clearing-root) .paper-fx,
+body:has(.clearing-root) .site-footer {
+  display: none !important;
+}
+
+body:has(.clearing-root) .site-nav,
+body:has(.clearing-root) .site-mobile-dock {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms var(--ease-out-expo, ease);
+}
+
+body:has(.clearing-root).home-cleared .site-nav,
+body:has(.clearing-root).home-cleared .site-mobile-dock {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ─── Persistent furniture ───────────────────────────────────────────── */
+
+/* The counter is the anti-churn mechanic: a number going down gives the
+   scroll a destination before the visitor has decided whether they care. */
+.clearing-counter {
+  position: fixed;
+  top: clamp(0.9rem, 2.4vw, 1.7rem);
+  right: var(--gutter);
+  /* Above the nav, which returns once the clearing is done — the counter
+     has to survive to deliver its own payoff in the closing lines. */
+  z-index: 200;
+  transition: top 600ms var(--ease-out-expo, ease), bottom 600ms var(--ease-out-expo, ease);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5ch;
+  font-family: 'Switzer', sans-serif;
+  font-size: clamp(0.66rem, 1.5vw, 0.78rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+  text-shadow: 0 0 10px #060606, 0 0 22px #060606, 0 0 34px #060606;
+  pointer-events: none;
+}
+
+.clearing-counter-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+  color: #fff;
+}
+
+.clearing-counter--done .clearing-counter-value {
+  color: var(--c-accent);
+}
+
+/* Once cleared it steps out of the returning nav's way and settles beside
+   the closing lines. */
+body.home-cleared .clearing-counter {
+  top: auto;
+  bottom: clamp(1rem, 3vw, 2rem);
+}
+
+/* Escape hatch. Some visitors are recruiters with a job to do and no
+   interest in the argument — trapping them would be the same disrespect
+   for attention this page is about. */
+.clearing-skip {
+  position: fixed;
+  top: clamp(0.9rem, 2.4vw, 1.7rem);
+  left: var(--gutter);
+  z-index: 40;
+  font-family: 'Switzer', sans-serif;
+  font-size: clamp(0.66rem, 1.5vw, 0.78rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  /* Lifted from 0.42 — the visitors who most need this link are the ones
+     least willing to hunt for it. */
+  color: rgba(255, 255, 255, 0.58);
+  text-decoration: none;
+  transition: color 240ms ease, opacity 400ms ease;
+  text-shadow: 0 0 10px #060606, 0 0 22px #060606, 0 0 34px #060606;
+}
+
+.clearing-skip:hover {
+  color: #fff;
+}
+
+/* The small corner mark that takes over identity once the centred
+   name has done its job. It carries the byline too: past this point the
+   page is pure argument, and without it there is nothing on screen telling
+   a first-time visitor whose site they are on or what he does. */
+.clearing-mark {
+  position: fixed;
+  bottom: clamp(0.9rem, 2.4vw, 1.7rem);
+  left: var(--gutter);
+  z-index: 40;
+  display: flex;
+  align-items: baseline;
+  gap: 0.9ch;
+  color: #fff;
+  opacity: clamp(0, calc((var(--p) - 0.3) * 5), 1);
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+
+.clearing-mark-sig {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.6vw, 1.4rem);
+  text-shadow: 0 0 14px #060606, 0 0 30px #060606;
+}
+
+.clearing-mark-line {
+  font-family: 'Switzer', sans-serif;
+  font-size: clamp(0.62rem, 1.4vw, 0.74rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+  text-shadow: 0 0 10px #060606, 0 0 22px #060606, 0 0 34px #060606;
+}
+
+/* The nav carries its own mm. brand once it returns; two would be silly. */
+body.home-cleared .clearing-mark,
+body.home-cleared .clearing-skip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ─── Movement A — the noise ─────────────────────────────────────────── */
+
+.clearing-act {
+  position: relative;
+  height: 520vh;
+}
+
+.clearing-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Him, sitting in an audience, receiving. Desaturated and barely there
+   under the noise — it surfaces as the field thins. */
+.clearing-watcher {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(320px, 40vw, 600px);
+  z-index: 0;
+  /* Contrast and brightness ramp with the clearing. A grayscale figure at low
+     opacity on #060606 has almost no separation to work with, so the lift has
+     to come from the tone curve, not opacity alone. */
+  filter: grayscale(1) contrast(calc(1.06 + clamp(0, var(--p), 0.6) * 0.42))
+    brightness(calc(0.98 + clamp(0, var(--p), 0.6) * 0.42));
+  /* Surfaces as the field thins and stays up through both statements — that
+     co-presence of the photograph and the sentence is the best moment in the
+     sequence. It only steps back at the very end, for the survivor.
+     Starts near-invisible so the identity block owns the first screen, then
+     genuinely arrives: it has to read as a person, not a smudge. */
+  /* The recede has to start earlier than it used to. At the old ceiling the
+     photograph could hold to the very last frame without competing; at this
+     one it would sit at full strength underneath the survivor. It now leaves
+     across exactly the stretch where "you" arrives. */
+  opacity: calc(
+    (0.05 + clamp(0, var(--p), 0.55) * 1.2) * clamp(0, (0.97 - var(--p)) * 9, 1)
+  );
+  /* Feathered on the top and left so the photograph surfaces out of the field
+     rather than sitting on it as a rectangle — but only at the edges. The old
+     feather started eating the figure at the halfway mark. */
+  mask-image: linear-gradient(to top, #000 32%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 30%);
+  -webkit-mask-image: linear-gradient(to top, #000 32%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 30%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+  pointer-events: none;
+}
+
+/* A soft pool of darkness under the figure. Fragments that happen to land on
+   his face are the main thing stopping him reading as a person, and this
+   separates the two layers without touching the field itself. */
+.clearing-watcher::before {
+  content: '';
+  position: absolute;
+  right: -10%;
+  bottom: -10%;
+  width: 130%;
+  height: 120%;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 62% 62%,
+    rgba(6, 6, 6, 0.82) 0%,
+    rgba(6, 6, 6, 0.5) 45%,
+    transparent 72%
+  );
+  opacity: clamp(0, calc((var(--p) - 0.12) * 4), 1);
+  pointer-events: none;
+}
+
+.clearing-watcher img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.clearing-watcher-caption {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(3rem, 8vh, 5rem);
+  z-index: 1;
+  max-width: 30ch;
+  text-align: right;
+  font-family: 'Switzer', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.5);
+  /* Leaves with the photograph it labels. */
+  opacity: calc(
+    clamp(0, (var(--p) - 0.4) * 5, 1) * clamp(0, (0.97 - var(--p)) * 9, 1)
+  );
+  pointer-events: none;
+}
+
+.clearing-field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.frag {
+  position: absolute;
+  font-family: 'Switzer', sans-serif;
+  font-weight: 400;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, var(--frag-o, 0.3));
+  font-size: var(--frag-s, 0.8rem);
+  transform: translate3d(-50%, -50%, 0);
+  transition: opacity 300ms ease, transform 300ms ease, filter 300ms ease;
+  will-change: opacity, transform;
+}
+
+.frag--engagement {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.frag--chrome {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: calc(var(--frag-s, 0.8rem) * 0.82);
+  color: rgba(255, 255, 255, calc(var(--frag-o, 0.3) * 0.72));
+}
+
+/* The only fragments that are about the reader rather than someone else.
+   They are brighter, and the runtime keeps them alive longest. */
+.frag--you {
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Deleted fragments are pulled toward the centre of the screen as they go,
+   so the clearing reads as the page inhaling rather than as things quietly
+   dimming out. Same cost — it's still one class toggle and a transform. */
+.frag.gone {
+  opacity: 0;
+  transform: translate3d(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)), 0)
+    scale(0.5);
+}
+
+/* ─── The survivor ───────────────────────────────────────────────────── */
+
+/* The last thing left on the page. It is never given .gone, and it is the
+   first colour the visitor sees.
+
+   It carries its own framing: the word alone reads as a non-sequitur, so the
+   line above says what just happened and the line below says why it's the
+   one that survived. */
+.frag--final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.7rem, 2vh, 1.4rem);
+  width: max-content;
+  max-width: min(92vw, 40rem);
+  text-align: center;
+  white-space: normal;
+  /* Holds at nothing until the field is genuinely empty, then arrives. */
+  opacity: clamp(0, calc((var(--p) - 0.88) * 9), 1);
+  transform: translate3d(-50%, -50%, 0)
+    scale(calc(0.9 + clamp(0, (var(--p) - 0.88) * 9, 1) * 0.1));
+  transition: none;
+}
+
+.survivor-label,
+.survivor-line {
+  font-family: 'Switzer', sans-serif;
+  font-size: clamp(0.66rem, 1.5vw, 0.8rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.survivor-word {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(3.4rem, 15vw, 11rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--c-accent);
+  text-shadow: 0 0 90px rgba(139, 107, 255, 0.5), 0 0 30px rgba(6, 6, 6, 0.9);
+}
+
+/* ─── The centred identity ───────────────────────────────────────────── */
+
+.clearing-identity {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 var(--gutter);
+  /* Holds through the opening beat before handing the screen to the first
+     statement. It used to clear by p≈0.21 — about one screen of a five-screen
+     scroll — which meant the only plain statement of who he is and what he
+     does was gone before most visitors had read it. The statements were
+     pushed back to match, so nothing overlaps. */
+  opacity: clamp(0, calc(1 - (var(--p) - 0.17) * 6), 1);
+  pointer-events: none;
+}
+
+/* Local darkening so the name, the role, and above all the instruction read
+   as foreground. Without this the field swallows them and the visitor never
+   learns the rule. */
+.clearing-identity::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: min(150vw, 1600px);
+  height: min(96vh, 820px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 6, 6, 0.97) 0%,
+    rgba(6, 6, 6, 0.93) 32%,
+    rgba(6, 6, 6, 0.68) 56%,
+    rgba(6, 6, 6, 0.28) 72%,
+    transparent 84%
+  );
+}
+
+/* Cursive italic, matching the mm. signature — the name and the mark should
+   read as the same hand. */
+.clearing-name {
+  margin: 0;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 9.2vw, 6.6rem);
+  letter-spacing: -0.005em;
+  line-height: 1.02;
+  color: #fff;
+  /* A hard shadow so the name reads as foreground against the field on
+     the very first frame. If it doesn't, the page looks broken. */
+  text-shadow: 0 0 40px rgba(6, 6, 6, 0.98), 0 0 14px rgba(6, 6, 6, 1);
+}
+
+/* This is the only plain-language answer to "what does he actually do" in the
+   whole first movement, so it gets measure and weight rather than sitting as a
+   caption under the wordmark. */
+.clearing-role {
+  margin: clamp(1rem, 2.4vh, 1.6rem) 0 0;
+  max-width: 44ch;
+  font-family: 'Switzer', sans-serif;
+  font-size: clamp(0.92rem, 2vw, 1.12rem);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 0 24px rgba(6, 6, 6, 1);
+}
+
+.clearing-role strong {
+  font-weight: 500;
+  color: #fff;
+}
+
+/* Set apart so the place reads as a fact about him rather than the tail of
+   the sentence. */
+.clearing-role-where {
+  display: block;
+  margin-top: clamp(0.7rem, 1.6vh, 1rem);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.clearing-instruction {
+  margin: clamp(2.4rem, 7vh, 4.5rem) 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9ch;
+  font-family: 'Switzer', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+  text-shadow: 0 0 20px rgba(6, 6, 6, 1);
+}
+
+.clearing-instruction-arrow {
+  display: block;
+  width: 1px;
+  height: 2.4rem;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.6), transparent);
+  animation: clearing-drop 2.6s var(--ease-out-expo, ease) infinite;
+}
+
+@keyframes clearing-drop {
+  0%, 100% { transform: scaleY(0.4); transform-origin: top; opacity: 0.3; }
+  45%      { transform: scaleY(1);   transform-origin: top; opacity: 1; }
+}
+
+/* ─── The three statements ───────────────────────────────────────────── */
+
+.clearing-line {
+  position: absolute;
+  inset: auto var(--gutter);
+  top: 50%;
+  z-index: 4;
+  margin: 0;
+  transform: translateY(-50%);
+  max-width: 22ch;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 5.2vw, 3.4rem);
+  line-height: 1.24;
+  color: #fff;
+  pointer-events: none;
+}
+
+/* Same trick as the identity block: darken locally so the sentence sits in
+   front of the field rather than tangled in it. */
+.clearing-line::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 150%;
+  height: 340%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 6, 6, 0.95) 0%,
+    rgba(6, 6, 6, 0.86) 38%,
+    rgba(6, 6, 6, 0.45) 62%,
+    transparent 82%
+  );
+}
+
+.clearing-line em {
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Each statement owns a window of --p and is invisible outside it. */
+/* Wide windows with fast edges: each sentence fades in quickly, then holds
+   fully legible for a long stretch of scroll rather than spending the whole
+   window ramping. */
+.clearing-line--1 {
+  left: var(--gutter);
+  opacity: clamp(0, calc(min((var(--p) - 0.35) * 14, (0.63 - var(--p)) * 14)), 1);
+}
+
+/* Also on the left. The photograph occupies the right half by the time this
+   line is up, and right-aligning it put the sentence straight over his face. */
+.clearing-line--2 {
+  left: var(--gutter);
+  right: auto;
+  top: 56%;
+  opacity: clamp(0, calc(min((var(--p) - 0.66) * 14, (0.87 - var(--p)) * 14)), 1);
+}
+
+/* Nothing at all, on purpose. */
+.clearing-beat {
+  position: relative;
+  z-index: 5;
+  height: 62vh;
+  background: var(--ink);
+}
+
+/* ─── Movement B — the ledger ────────────────────────────────────────── */
+
+.clearing-ledger {
+  position: relative;
+  z-index: 5;
+  padding: clamp(5rem, 16vh, 10rem) var(--gutter) clamp(4rem, 12vh, 8rem);
+  background: var(--ink);
+  /* The skip link jumps here; don't land under the returning nav. */
+  scroll-margin-top: 5rem;
+  overflow: hidden;
+}
+
+/* Light beginning to leak up from the bloom below, so the two sections read
+   as one continuous warming rather than two separate treatments. */
+.clearing-ledger::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60%;
+  z-index: 0;
+  opacity: var(--warm);
+  background: linear-gradient(to top, rgba(139, 107, 255, 0.14), transparent);
+  pointer-events: none;
+}
+
+.clearing-ledger-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.clearing-ledger-inner {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 62rem;
+}
+
+.clearing-ledger-head {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding-bottom: clamp(1.4rem, 3vh, 2rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.clearing-ledger-portrait {
+  flex: none;
+  width: clamp(56px, 9vw, 84px);
+  height: clamp(56px, 9vw, 84px);
+  object-fit: cover;
+  object-position: 50% 18%;
+  /* Comes out of grayscale as you read down the ledger, so the turn to
+     colour is something you feel arriving rather than a jump at the end. */
+  filter: grayscale(clamp(0, calc(1 - var(--warm) * 2.2), 1)) contrast(1.05);
+}
+
+.clearing-ledger-title {
+  margin: 0;
+  font-family: 'Switzer', sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.1rem, 3vw, 1.7rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.clearing-ledger-sub {
+  margin: 0.5rem 0 0;
+  font-family: 'Switzer', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.clearing-ledger-note {
+  margin: clamp(1.6rem, 4vh, 2.6rem) 0 clamp(2.4rem, 6vh, 4rem);
+  max-width: 46ch;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.ledger-group + .ledger-group {
+  margin-top: clamp(2rem, 5vh, 3.2rem);
+}
+
+.ledger-group-name {
+  margin: 0 0 0.9rem;
+  font-family: 'Switzer', sans-serif;
+  font-weight: 500;
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.44);
+}
+
+.ledger-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.6rem 1.5rem;
+  padding: 0.72rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  text-decoration: none;
+  color: inherit;
+}
+
+.ledger-row:first-of-type {
+  border-top: none;
+}
+
+a.ledger-row {
+  transition: background 240ms ease, padding 240ms ease;
+}
+
+a.ledger-row:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.ledger-role {
+  font-family: 'Switzer', sans-serif;
+  font-size: clamp(1rem, 2.6vw, 1.32rem);
+  font-weight: 400;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.ledger-detail {
+  grid-column: 1 / -1;
+  margin: 0.2rem 0 0;
+  max-width: 54ch;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+/* The dates pick up the accent as you descend — the earliest visible sign
+   that the page is turning. */
+.ledger-when {
+  font-family: 'Switzer', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: color-mix(
+    in oklab,
+    rgba(255, 255, 255, 0.42) calc(clamp(0, (1 - var(--warm) * 1.8), 1) * 100%),
+    var(--c-accent)
+  );
+  white-space: nowrap;
+}
+
+/* ─── Movement C — the bloom ─────────────────────────────────────────── */
+
+.clearing-bloom {
+  position: relative;
+  z-index: 5;
+  overflow: hidden;
+  padding: clamp(4rem, 12vh, 8rem) var(--gutter) clamp(5rem, 14vh, 9rem);
+  background: var(--ink);
+}
+
+/* Light arriving in the room. Pure CSS gradients rather than a photograph —
+   there is no source image large enough to go full-bleed here without going
+   soft, and the colour reads cleaner without one competing for attention. */
+.clearing-bloom-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: var(--warm);
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 82% 18%,
+      rgba(139, 107, 255, 0.3),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 60% 50% at 12% 78%,
+      rgba(139, 107, 255, 0.16),
+      transparent 66%
+    );
+  /* Feathered in, or the gradient clips against the ledger above it and
+     leaves a hard horizontal seam across the page. */
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 26%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 26%);
+  pointer-events: none;
+}
+
+.clearing-bloom-inner {
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 62rem;
+}
+
+.clearing-turn {
+  display: grid;
+  gap: clamp(2rem, 6vw, 4rem);
+  align-items: center;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 860px) {
+  .clearing-turn {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+.clearing-doing {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.clearing-doing img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Two stacked copies of the same photograph: a static grayscale one
+   underneath, the colour one fading in over it. Cross-fading opacity is
+   cheap; animating a filter across a large image is not. */
+.clearing-doing-mono {
+  filter: grayscale(1) contrast(1.06);
+}
+
+.clearing-doing-colour {
+  position: absolute;
+  inset: 0;
+  opacity: var(--warm);
+}
+
+.clearing-doing-caption {
+  margin: 0.9rem 0 0;
+  font-family: 'Switzer', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.44);
+}
+
+.clearing-close {
+  margin: 0;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.7rem, 5vw, 3rem);
+  line-height: 1.22;
+  color: #fff;
+}
+
+.clearing-close-quiet {
+  display: block;
+  color: rgba(255, 255, 255, calc(0.5 + var(--warm) * 0.5));
+}
+
+.clearing-close-you {
+  display: block;
+  color: color-mix(in oklab, #ffffff calc((1 - var(--warm)) * 100%), var(--c-accent));
+}
+
+.clearing-invite {
+  margin: clamp(2.6rem, 7vh, 4rem) 0 0;
+  padding-top: clamp(1.6rem, 4vh, 2.4rem);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.clearing-email {
+  display: inline-block;
+  font-family: 'Switzer', sans-serif;
+  font-size: clamp(1.2rem, 4vw, 2rem);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  color: color-mix(in oklab, #ffffff calc((1 - var(--warm)) * 100%), var(--c-accent));
+  transition: opacity 240ms ease;
+}
+
+.clearing-email:hover {
+  opacity: 0.7;
+}
+
+.clearing-invite-note {
+  margin: 0.8rem 0 0;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.clearing-elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin: clamp(2rem, 5vh, 3rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clearing-elsewhere a {
+  font-family: 'Switzer', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.52);
+  transition: color 240ms ease;
+}
+
+.clearing-elsewhere a:hover {
+  color: color-mix(in oklab, #ffffff calc((1 - var(--warm)) * 100%), var(--c-accent));
+}
+
+.clearing-sign {
+  margin: clamp(3rem, 9vh, 5.5rem) 0 0;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(2.2rem, 7vw, 3.6rem);
+  line-height: 1;
+  color: color-mix(in oklab, #ffffff calc((1 - var(--warm)) * 100%), var(--c-accent));
+}
+
+/* The page ends by ending. One cursor, blinking in the dark. */
+.clearing-end {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 46vh;
+  background: var(--ink);
+}
+
+.clearing-cursor {
+  display: block;
+  width: 2px;
+  height: 1.6rem;
+  background: color-mix(in oklab, #ffffff calc((1 - var(--warm)) * 100%), var(--c-accent));
+  animation: clearing-blink 1.15s steps(2, start) infinite;
+}
+
+@keyframes clearing-blink {
+  0%, 50%   { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+/* ─── Small screens ──────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .frag--extra {
+    display: none;
+  }
+
+  /* The two corner labels collide at this width, so the number carries the
+     mechanic alone — until the skip link goes away, at which point there's
+     room for the wording again. */
+  .clearing-counter-label {
+    display: none;
+  }
+
+  body.home-cleared .clearing-counter-label {
+    display: inline;
+  }
+
+  /* Stays at the top on mobile: the nav here is a bottom dock, and docking
+     the counter low drops a stray numeral into the middle of body copy. */
+  body.home-cleared .clearing-counter {
+    top: clamp(0.9rem, 2.4vw, 1.7rem);
+    bottom: auto;
+  }
+
+  .clearing-act {
+    height: 420vh;
+  }
+
+  .clearing-watcher {
+    width: 66vw;
+    /* Must keep the recede factor, or the photograph sits at full strength
+       through the survivor moment and the handover to the ledger. Kept a
+       little under the desktop ceiling — the statements sit closer to him on
+       a narrow screen and the type has to stay first. */
+    opacity: calc(
+      (0.05 + clamp(0, var(--p), 0.55) * 0.98) * clamp(0, (0.97 - var(--p)) * 9, 1)
+    );
+  }
+
+  .clearing-watcher-caption {
+    display: none;
+  }
+
+  /* The byline stacks under the signature and wraps — inline it would run the
+     full width of the screen and read as a strapline rather than a credit. */
+  .clearing-mark {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    right: var(--gutter);
+  }
+
+  .clearing-mark-line {
+    max-width: 26ch;
+    line-height: 1.5;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+  }
+
+  .clearing-line {
+    max-width: none;
+  }
+
+  .clearing-line--2 {
+    text-align: left;
+    left: var(--gutter);
+  }
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Open mostly cleared, and hold still. The argument still reads;
+     it just doesn't perform. */
+  .frag--extra,
+  .frag--engagement,
+  .frag--chrome {
+    display: none;
+  }
+
+  .frag {
+    transition: none;
+  }
+
+  .clearing-act {
+    height: 300vh;
+  }
+
+  .clearing-instruction-arrow,
+  .clearing-cursor {
+    animation: none;
+  }
+
+  .clearing-cursor {
+    opacity: 1;
+  }
+}

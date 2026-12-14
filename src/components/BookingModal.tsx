@@ -121,9 +121,14 @@ export function BookingModal({
 
   /* Save trigger + manage focus on open */
   useEffect(() => {
-    if (!open) return;
+    if (!open || !mounted) return;
     triggerRef.current = document.activeElement;
-  }, [open]);
+    modalRef.current?.querySelector<HTMLElement>('button')?.focus();
+    return () => {
+      if (triggerRef.current instanceof HTMLElement) triggerRef.current.focus();
+      triggerRef.current = null;
+    };
+  }, [open, mounted]);
 
   /* Escape to close */
   useEffect(() => {
@@ -301,7 +306,7 @@ export function BookingModal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4"
+          className="mm-booking-dialog fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -313,7 +318,7 @@ export function BookingModal({
         >
           {/* Backdrop */}
           <motion.div
-            className="absolute inset-0 bg-[rgba(2,2,2,0.96)] backdrop-blur-md sm:bg-[rgba(2,2,2,0.92)]"
+            className="mm-booking-backdrop absolute inset-0 backdrop-blur-sm"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -324,9 +329,9 @@ export function BookingModal({
           {/* Modal card — full-screen on mobile, centered card on desktop */}
           <motion.div
             ref={modalRef}
-            className="relative flex w-full flex-col border-[var(--stroke-soft)] shadow-[0_28px_70px_rgba(0,0,0,0.7)] max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none max-sm:border-0 sm:max-w-lg sm:rounded-2xl sm:border"
+            className="mm-booking-card relative flex w-full flex-col border-[var(--stroke-soft)] max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none max-sm:border-0 sm:max-w-lg sm:rounded-2xl sm:border"
             style={{
-              background: 'linear-gradient(160deg, rgb(11, 11, 11), rgb(22, 22, 22))',
+              background: 'var(--mm-canvas)',
               maxHeight: 'min(100dvh, 760px)',
             }}
             initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 40 }}
@@ -338,12 +343,12 @@ export function BookingModal({
                 : { duration: 0.4, ease: EASE_OUT_EXPO }
             }
           >
-            {/* Decorative top gradient line (desktop only) */}
+            {/* Top edge (desktop only) */}
             <div
               className="absolute left-0 right-0 top-0 hidden h-px sm:block"
               style={{
                 background:
-                  'linear-gradient(90deg, transparent 10%, rgba(255,255,255,0.5) 40%, rgba(255, 255, 255,0.4) 60%, transparent 90%)',
+                  'var(--mm-rule)',
               }}
             />
 
@@ -367,8 +372,8 @@ export function BookingModal({
                       className="h-1 flex-1 rounded-full transition-colors duration-300"
                       style={{
                         background: i <= activeProgress
-                          ? 'rgba(255, 255, 255, 0.5)'
-                          : 'rgba(255, 255, 255, 0.1)',
+                          ? 'var(--mm-blue)'
+                          : 'var(--mm-rule)',
                       }}
                     />
                   ))}
@@ -386,17 +391,17 @@ export function BookingModal({
                     transition={motionProfile.reduced ? { duration: 0 } : { duration: 0.32, ease: EASE_OUT_EXPO }}
                   >
                     <motion.div
-                      className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.06)]"
+                      className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--mm-rule)] bg-[var(--mm-sky)]"
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(0)}
                     >
-                      <Calendar size={16} className="text-[var(--text-muted)]" />
+                      <Calendar size={16} className="text-[var(--mm-blue)]" />
                     </motion.div>
 
                     <motion.h3
                       className="mb-2 mt-5 text-[clamp(1.6rem,5vw,2rem)] leading-[1.1] text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--font-cormorant, 'Cormorant Garamond'), var(--font-eb-garamond, 'EB Garamond'), Georgia, serif" }}
+                      style={{ fontFamily: "var(--mm-sans)" }}
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(1)}
@@ -428,8 +433,8 @@ export function BookingModal({
                             onClick={() => handleDateSelect(d)}
                             className={`rounded-lg border px-3 py-2.5 text-left text-sm transition-all ${
                               isSelected
-                                ? 'border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.12)] text-[var(--text-primary)]'
-                                : 'border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] text-[var(--text-muted)] hover:border-[rgba(255,255,255,0.3)] hover:bg-[rgba(255,255,255,0.06)]'
+                                ? 'border-[var(--mm-blue)] bg-[var(--mm-blue)] text-[var(--mm-paper)]'
+                                : 'border-[var(--stroke-soft)] bg-[var(--mm-paper)] text-[var(--text-primary)] hover:border-[var(--mm-blue)] hover:bg-[var(--mm-sky)]'
                             }`}
                           >
                             {formatDate(d)}
@@ -450,17 +455,17 @@ export function BookingModal({
                     transition={motionProfile.reduced ? { duration: 0 } : { duration: 0.32, ease: EASE_OUT_EXPO }}
                   >
                     <motion.div
-                      className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.06)]"
+                      className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--mm-rule)] bg-[var(--mm-sky)]"
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(0)}
                     >
-                      <Clock size={16} className="text-[var(--text-muted)]" />
+                      <Clock size={16} className="text-[var(--mm-blue)]" />
                     </motion.div>
 
                     <motion.h3
                       className="mb-2 mt-5 text-[clamp(1.6rem,5vw,2rem)] leading-[1.1] text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--font-cormorant, 'Cormorant Garamond'), var(--font-eb-garamond, 'EB Garamond'), Georgia, serif" }}
+                      style={{ fontFamily: "var(--mm-sans)" }}
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(1)}
@@ -511,8 +516,8 @@ export function BookingModal({
                                 onClick={() => { setSelectedTime(slot); goNext(); }}
                                 className={`rounded-lg border px-3 py-2.5 text-center text-sm transition-all ${
                                   isSelected
-                                    ? 'border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.12)] text-[var(--text-primary)]'
-                                    : 'border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] text-[var(--text-muted)] hover:border-[rgba(255,255,255,0.3)] hover:bg-[rgba(255,255,255,0.06)]'
+                                    ? 'border-[var(--mm-blue)] bg-[var(--mm-blue)] text-[var(--mm-paper)]'
+                                    : 'border-[var(--stroke-soft)] bg-[var(--mm-paper)] text-[var(--text-primary)] hover:border-[var(--mm-blue)] hover:bg-[var(--mm-sky)]'
                                 }`}
                               >
                                 {slot}
@@ -545,17 +550,17 @@ export function BookingModal({
                     transition={motionProfile.reduced ? { duration: 0 } : { duration: 0.32, ease: EASE_OUT_EXPO }}
                   >
                     <motion.div
-                      className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.06)]"
+                      className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--mm-rule)] bg-[var(--mm-sky)]"
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(0)}
                     >
-                      <User size={16} className="text-[var(--text-muted)]" />
+                      <User size={16} className="text-[var(--mm-blue)]" />
                     </motion.div>
 
                     <motion.h3
                       className="mb-2 mt-5 text-[clamp(1.6rem,5vw,2rem)] leading-[1.1] text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--font-cormorant, 'Cormorant Garamond'), var(--font-eb-garamond, 'EB Garamond'), Georgia, serif" }}
+                      style={{ fontFamily: "var(--mm-sans)" }}
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(1)}
@@ -585,7 +590,7 @@ export function BookingModal({
                         placeholder="Your name *"
                         required
                         aria-label="Your name"
-                        className="w-full rounded-lg border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.05)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none"
+                        className="w-full rounded-lg border border-[var(--stroke-soft)] bg-[var(--mm-paper)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[var(--mm-blue)]"
                       />
                       <div>
                         <input
@@ -595,10 +600,10 @@ export function BookingModal({
                           placeholder="Email address *"
                           required
                           aria-label="Email address"
-                          className="w-full rounded-lg border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.05)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none"
+                          className="w-full rounded-lg border border-[var(--stroke-soft)] bg-[var(--mm-paper)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[var(--mm-blue)]"
                         />
                         {emailError && (
-                          <p className="mt-1.5 text-xs text-red-400/90">{emailError}</p>
+                          <p className="mt-1.5 text-xs text-red-700">{emailError}</p>
                         )}
                       </div>
                       <input
@@ -607,13 +612,13 @@ export function BookingModal({
                         onChange={(e) => setCompany(e.target.value)}
                         placeholder="Company name"
                         aria-label="Company name"
-                        className="w-full rounded-lg border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.05)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none"
+                        className="w-full rounded-lg border border-[var(--stroke-soft)] bg-[var(--mm-paper)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[var(--mm-blue)]"
                       />
                       <select
                         value={companyStage}
                         onChange={(e) => setCompanyStage(e.target.value)}
                         aria-label="Company stage"
-                        className="booking-select w-full rounded-lg border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.05)] px-4 py-3 text-sm text-[var(--text-primary)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none"
+                        className="booking-select w-full rounded-lg border border-[var(--stroke-soft)] bg-[var(--mm-paper)] px-4 py-3 text-sm text-[var(--text-primary)] transition-colors focus:border-[var(--mm-blue)]"
                       >
                         <option value="">Company stage (optional)</option>
                         {COMPANY_STAGES.map((s) => (
@@ -627,7 +632,7 @@ export function BookingModal({
                         maxLength={500}
                         rows={3}
                         aria-label="Brief context"
-                        className="w-full resize-none rounded-lg border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.05)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none"
+                        className="w-full resize-none rounded-lg border border-[var(--stroke-soft)] bg-[var(--mm-paper)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[var(--mm-blue)]"
                       />
                     </motion.div>
 
@@ -642,7 +647,7 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={() => { if (validateDetails()) goNext(); }}
-                        className="inline-flex items-center gap-2 rounded-lg border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.12)] px-5 py-3 text-sm tracking-[0.04em] text-[var(--text-primary)] transition-all hover:border-[var(--accent-gold-soft)] hover:bg-[rgba(255,255,255,0.22)]"
+                        className="inline-flex items-center gap-2 rounded-lg border border-[var(--mm-blue)] bg-[var(--mm-blue)] px-5 py-3 text-sm tracking-[0.04em] text-[var(--mm-paper)] transition-all hover:border-[var(--mm-blue-deep)] hover:bg-[var(--mm-blue-deep)]"
                       >
                         Continue <ArrowRight size={14} />
                       </button>
@@ -660,17 +665,17 @@ export function BookingModal({
                     transition={motionProfile.reduced ? { duration: 0 } : { duration: 0.32, ease: EASE_OUT_EXPO }}
                   >
                     <motion.div
-                      className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.06)]"
+                      className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--mm-rule)] bg-[var(--mm-sky)]"
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(0)}
                     >
-                      <Check size={16} className="text-[var(--text-muted)]" />
+                      <Check size={16} className="text-[var(--mm-blue)]" />
                     </motion.div>
 
                     <motion.h3
                       className="mb-2 mt-5 text-[clamp(1.6rem,5vw,2rem)] leading-[1.1] text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--font-cormorant, 'Cormorant Garamond'), var(--font-eb-garamond, 'EB Garamond'), Georgia, serif" }}
+                      style={{ fontFamily: "var(--mm-sans)" }}
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(1)}
@@ -679,7 +684,7 @@ export function BookingModal({
                     </motion.h3>
 
                     <motion.div
-                      className="mb-6 mt-5 space-y-2.5 rounded-xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] p-5"
+                      className="mb-6 mt-5 space-y-2.5 rounded-xl border border-[var(--stroke-soft)] bg-[var(--mm-paper)] p-5"
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(2)}
@@ -723,7 +728,7 @@ export function BookingModal({
 
                     {bookingError && (
                       <motion.p
-                        className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                        className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
                         initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
                       >
@@ -744,7 +749,7 @@ export function BookingModal({
                         type="button"
                         onClick={handleConfirm}
                         disabled={booking}
-                        className="inline-flex items-center gap-2 rounded-lg border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.12)] px-5 py-3 text-sm tracking-[0.04em] text-[var(--text-primary)] transition-all hover:border-[var(--accent-gold-soft)] hover:bg-[rgba(255,255,255,0.22)] disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-lg border border-[var(--mm-blue)] bg-[var(--mm-blue)] px-5 py-3 text-sm tracking-[0.04em] text-[var(--mm-paper)] transition-all hover:border-[var(--mm-blue-deep)] hover:bg-[var(--mm-blue-deep)] disabled:opacity-50"
                       >
                         {booking ? (
                           <>
@@ -772,7 +777,7 @@ export function BookingModal({
                     transition={motionProfile.reduced ? { duration: 0 } : { duration: 0.32, ease: EASE_OUT_EXPO }}
                   >
                     <motion.div
-                      className="mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-[rgba(255,255,255,0.28)] bg-[rgba(255,255,255,0.08)]"
+                      className="mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--mm-rule)] bg-[var(--mm-sky)]"
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={
@@ -781,11 +786,11 @@ export function BookingModal({
                           : { type: 'spring', stiffness: 400, damping: 22, delay: 0.1 }
                       }
                     >
-                      <Check size={22} className="text-[var(--text-primary)]" />
+                      <Check size={22} className="text-[var(--mm-blue)]" />
                     </motion.div>
                     <h3
                       className="mb-2 text-2xl text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--font-cormorant, 'Cormorant Garamond'), var(--font-eb-garamond, 'EB Garamond'), Georgia, serif" }}
+                      style={{ fontFamily: "var(--mm-sans)" }}
                     >
                       Meeting booked!
                     </h3>
@@ -794,7 +799,7 @@ export function BookingModal({
                     </p>
 
                     {/* Booked date/time */}
-                    <div className="mt-4 rounded-lg border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] px-5 py-3 text-sm">
+                    <div className="mt-4 rounded-lg border border-[var(--stroke-soft)] bg-[var(--mm-paper)] px-5 py-3 text-sm">
                       <span className="text-[var(--text-muted)]">
                         {selectedDate ? formatDate(selectedDate) : ''} &middot; {selectedTime} ET
                       </span>
@@ -806,14 +811,14 @@ export function BookingModal({
                         href={meetLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.12)] px-5 py-3 text-sm tracking-[0.04em] text-[var(--text-primary)] transition-all hover:border-[var(--accent-gold-soft)] hover:bg-[rgba(255,255,255,0.22)]"
+                        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[var(--mm-blue)] bg-[var(--mm-blue)] px-5 py-3 text-sm tracking-[0.04em] text-[var(--mm-paper)] transition-all hover:border-[var(--mm-blue-deep)] hover:bg-[var(--mm-blue-deep)]"
                       >
                         <Video size={14} /> Join Google Meet
                       </a>
                     )}
 
                     {/* Email fallback */}
-                    <div className="mt-5 flex items-center gap-2 rounded-lg border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] px-4 py-2.5">
+                    <div className="mt-5 flex items-center gap-2 rounded-lg border border-[var(--stroke-soft)] bg-[var(--mm-paper)] px-4 py-2.5">
                       <span className="text-sm text-[var(--text-muted)]">mina@olunix.com</span>
                       <button
                         type="button"

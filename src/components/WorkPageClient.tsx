@@ -1,156 +1,195 @@
-'use client';
-
-import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import type { CaseStudy } from '@/data/case-studies';
-import { motionDelay } from '@/lib/utils';
-import AnimatedCounter from '@/components/work/AnimatedCounter';
-import EngagementTimeline from '@/components/work/EngagementTimeline';
-import CaseStudyCard from '@/components/work/CaseStudyCard';
-
-interface WorkPageClientProps {
+/* eslint-disable @next/next/no-html-link-for-pages -- Redesigned article routes are standalone HTML documents and require full navigation. */
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import type { CaseStudy } from "@/data/case-studies";
+import { profile } from "@/lib/profile";
+export default function WorkPageClient({
+  hero,
+  supporting,
+}: {
   hero: CaseStudy;
   supporting: CaseStudy[];
-}
-
-export default function WorkPageClient({ hero, supporting }: WorkPageClientProps) {
+}) {
   return (
-    <main id="main-content" className="marketing-main site-theme">
-      <div className="page-gutter section-block mx-auto w-full max-w-7xl">
-        {/* Back link */}
-        <Link
-          href="/"
-          className="mb-10 flex w-fit items-center gap-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
-          data-motion="fade"
-        >
-          <ArrowLeft size={14} />
-          Back to home
-        </Link>
-
-        {/* Page header */}
-        <p className="command-label" data-motion="sweep-left" style={motionDelay(60)}>
-          Case Studies
-        </p>
-        <h1
-          className="home-heading-xl mt-4 max-w-3xl text-[var(--text-primary)]"
-          data-motion="rise"
-          style={motionDelay(120)}
-        >
-          Real work, real outcomes. Here&rsquo;s what partnering with Olunix looks like.
+    <main id="main-content" className="mm-work-page">
+      <header className="mm-page-heading mm-wrap">
+        <p className="mm-eyebrow">Products. Companies. Experiments.</p>
+        <h1>
+          Thinking is good.
+          <br />
+          <em>Making is better.</em>
         </h1>
-        <p
-          className="mt-4 max-w-2xl text-[var(--text-muted)]"
-          data-motion="rise"
-          style={motionDelay(180)}
-        >
-          Each engagement is tailored to the client&rsquo;s stage, market, and goals. These case studies show the thinking behind the results.
+        <p className="mm-lede">
+          A selection of things I’ve built, shaped, or helped bring into the
+          world.
         </p>
-
-        {/* Hero case study */}
-        <div className="mt-12" data-motion="flip" style={motionDelay(240)}>
-          <CaseStudyCard variant="hero">
-            <p className="text-site-kicker tracking-[0.2em] text-[var(--text-dim)]">
-              Featured Engagement
+      </header>
+      <section
+        className="mm-work-showcase mm-wrap"
+        aria-label="Products and ventures"
+      >
+        <article className="mm-work-project" id="vantage">
+          <div className="mm-work-project-art">
+            <Image
+              src="/projects/vantage-preview.png"
+              alt="Vantage product artwork showing a positioning audit and playbook"
+              width={1200}
+              height={630}
+              priority
+              sizes="(max-width:700px) 95vw, 90vw"
+            />
+          </div>
+          <div className="mm-work-project-info">
+            <div>
+              <p className="mm-eyebrow">
+                Creator &amp; builder · A product by Olunix
+              </p>
+              <h2>Vantage</h2>
+            </div>
+            <div>
+              <p>
+                A positioning lab for founders. Built to turn the difficult
+                questions—who is this for, why does it matter, what do we
+                say—into something you can work through.
+              </p>
+              <div className="mm-inline-links">
+                <a
+                  href={profile.vantage}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mm-text-link"
+                >
+                  Explore the product <ArrowUpRight size={18} />
+                </a>
+                <a
+                  href="/articles/olunix-vantage-is-live"
+                  className="mm-text-link"
+                >
+                  The launch story <ArrowUpRight size={18} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article className="mm-olunix-project" id="olunix">
+          <div className="mm-olunix-art">
+            <Image src="/olunix.svg" width={150} height={137} alt="Olunix" />
+            <span>olunix</span>
+          </div>
+          <div>
+            <p className="mm-eyebrow">Founder · Since 2024</p>
+            <h2>Olunix</h2>
+            <p>
+              A company built around helping good products find their place in
+              the world. From our beginnings as GrowByte to the work that led to
+              Vantage.
             </p>
-            <h2 className="mt-2 text-2xl text-[var(--text-primary)]">{hero.title}</h2>
-            <p className="mt-1 text-sm text-[var(--accent-purple-soft)]">{hero.subtitle}</p>
-
-            <div className="mt-5 space-y-3 text-sm text-[var(--text-muted)]">
-              <p>
-                <span className="text-[var(--accent-brass-soft)]">Problem:</span> {hero.problem}
-              </p>
-              <p>
-                <span className="text-[var(--accent-brass-soft)]">Approach:</span> {hero.approach}
-              </p>
-              <p>
-                <span className="text-[var(--accent-brass-soft)]">Result:</span> {hero.result}
-              </p>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {hero.metrics.map((metric) => (
-                <AnimatedCounter
-                  key={metric.label}
-                  value={metric.value}
-                  display={metric.display}
-                  label={metric.label}
-                />
-              ))}
-            </div>
-
-            <div className="mt-6">
-              <h3 className="mb-2 text-sm font-medium text-[var(--text-primary)]">Engagement Timeline</h3>
-              <EngagementTimeline phases={hero.phases} baseDelay={400} />
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {hero.tags.map((tag) => (
-                <span key={tag} className="tag-chip">{tag}</span>
-              ))}
-            </div>
-          </CaseStudyCard>
+            <a
+              href="https://olunix.com"
+              target="_blank"
+              rel="noreferrer"
+              className="mm-text-link"
+            >
+              Visit Olunix <ArrowUpRight size={18} />
+            </a>
+          </div>
+        </article>
+        <div className="mm-small-projects">
+          <article id="ovix">
+            <p className="mm-eyebrow">Built &amp; shipped</p>
+            <h2>Ovix</h2>
+            <p>
+              An AI coding agent built around a simple curiosity: what would it
+              take to make the tools I wanted to use?
+            </p>
+            <span className="mm-project-type">AI · Developer tooling</span>
+          </article>
+          <article id="habits-together">
+            <p className="mm-eyebrow">Product collaboration · 2024</p>
+            <h2>Habits Together</h2>
+            <p>
+              A collaborative habit-tracking app built around accountability,
+              shared progress, and showing up for each other.
+            </p>
+            <a
+              href="https://habitstogether.app"
+              target="_blank"
+              rel="noreferrer"
+              className="mm-text-link"
+            >
+              Visit the app <ArrowUpRight size={18} />
+            </a>
+          </article>
         </div>
-
-        {/* Supporting case studies */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {supporting.map((study, i) => (
-            <div key={study.slug} data-motion="flip" style={motionDelay(300 + i * 90)}>
-              <CaseStudyCard variant="supporting">
-                <h3 className="text-xl text-[var(--text-primary)]">{study.title}</h3>
-                <p className="mt-1 text-xs text-[var(--accent-purple-soft)]">{study.subtitle}</p>
-
-                <div className="mt-4 space-y-2 text-sm text-[var(--text-muted)]">
-                  <p>
-                    <span className="text-[var(--accent-brass-soft)]">Problem:</span> {study.problem}
-                  </p>
-                  <p>
-                    <span className="text-[var(--accent-brass-soft)]">Result:</span> {study.result}
-                  </p>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  {study.metrics.map((metric) => (
-                    <AnimatedCounter
-                      key={metric.label}
-                      value={metric.value}
-                      display={metric.display}
-                      label={metric.label}
-                    />
-                  ))}
-                </div>
-
-                <div className="mt-4">
-                  <EngagementTimeline phases={study.phases} baseDelay={420 + i * 90} />
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {study.tags.map((tag) => (
-                    <span key={tag} className="tag-chip">{tag}</span>
-                  ))}
-                </div>
-              </CaseStudyCard>
+      </section>
+      <section className="mm-case-section mm-wrap">
+        <div className="mm-section-heading">
+          <div>
+            <p className="mm-eyebrow">Inside the work</p>
+            <h2>
+              The thinking
+              <br />
+              <em>behind the doing.</em>
+            </h2>
+          </div>
+          <p>Selected company and client work through Olunix.</p>
+        </div>
+        {[hero, ...supporting].map((study) => (
+          <details className="mm-case" key={study.slug} id={study.slug}>
+            <summary>
+              <span>
+                {study.client === "Olunix (formerly GrowByte)"
+                  ? "Our own company"
+                  : study.client}
+              </span>
+              <h3>
+                {study.slug === "xpomo-tiktok"
+                  ? "Building a short-form content engine"
+                  : study.title}
+              </h3>
+              <span className="mm-case-plus" aria-hidden="true">
+                +
+              </span>
+            </summary>
+            <div className="mm-case-content">
+              <p className="mm-case-subtitle">{study.subtitle}</p>
+              <div>
+                <h4>The challenge</h4>
+                <p>{study.problem}</p>
+              </div>
+              <div>
+                <h4>The work</h4>
+                <p>{study.approach}</p>
+              </div>
+              <div className="mm-case-tags">{study.tags.join(" / ")}</div>
+              {study.slug === "growbyte-to-olunix" && (
+                <a
+                  href="/articles/how-we-rebranded-from-growbyte-to-olunix"
+                  className="mm-text-link"
+                >
+                  Read the full story <ArrowUpRight size={18} />
+                </a>
+              )}
             </div>
-          ))}
-        </div>
-
-        {/* CTA band */}
-        <div
-          className="mt-14 border-t border-[var(--stroke-soft)] pt-10 text-center"
-          data-motion="rise"
-          style={motionDelay(500)}
-        >
-          <p className="text-lg text-[var(--text-muted)]">
-            Ready to see what this looks like for your business?
-          </p>
-          <a
-            href="mailto:mina@olunix.com?subject=Project%20Inquiry%20for%20Mina%20Mankarious"
-            className="accent-btn mt-4 inline-flex"
-          >
-            Start a conversation
-            <ArrowUpRight size={15} />
-          </a>
-        </div>
-      </div>
+          </details>
+        ))}
+      </section>
+      <section className="mm-work-tools mm-wrap">
+        <p className="mm-eyebrow">Something useful</p>
+        <h2>
+          How clear is
+          <br />
+          <em>your positioning?</em>
+        </h2>
+        <p>
+          I built a free grader to help founders see their message from the
+          outside.
+        </p>
+        <Link href="/positioning-grader" className="mm-button mm-button-blue">
+          Try the Positioning Grader <ArrowUpRight size={18} />
+        </Link>
+      </section>
     </main>
   );
 }

@@ -1,108 +1,67 @@
-import type { Metadata } from 'next';
-import { Cormorant_Garamond, EB_Garamond, Playfair_Display } from 'next/font/google';
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
-import SiteNav from '@/components/SiteNav';
-import SiteFooter from '@/components/SiteFooter';
-import LayoutRuntime from '@/components/LayoutRuntime';
-import SiteLoader from '@/components/SiteLoader';
-import InkCursor from '@/components/InkCursor';
-import ScrollProgress from '@/components/ScrollProgress';
-import LenisProvider from '@/components/LenisProvider';
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
+import { profile, personSchema, organizationSchema } from "@/lib/profile";
+import "./globals.css";
+import "./overhaul.css";
+import "./route-surfaces.css";
 
-import './globals.css';
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '600'],
-  style: ['normal', 'italic'],
-  display: 'swap',
-  preload: true,
-  variable: '--font-cormorant',
-});
-
-const ebGaramond = EB_Garamond({
-  subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal'],
-  display: 'optional',
-  preload: false,
-  variable: '--font-eb-garamond',
-});
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400'],
-  style: ['italic'],
-  display: 'swap',
-  variable: '--font-playfair',
-});
-
-export const metadata: Metadata = {
-  metadataBase: new URL('https://minamankarious.com'),
-  alternates: {
-    canonical: 'https://minamankarious.com',
-    languages: {
-      'en-US': 'https://minamankarious.com',
-    },
-    types: {
-      'application/rss+xml': 'https://minamankarious.com/feed.xml',
-    },
-  },
-  manifest: '/manifest.json',
-  title: {
-    default: 'Mina Mankarious — PM & GTM at Boardy | Founder & CEO of Olunix, Toronto',
-    template: '%s | Mina Mankarious',
-  },
-  applicationName: 'Mina Mankarious',
-  description:
-    'Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
-  keywords: [
-    'Mina Mankarious',
-    'Olunix',
-    'AI startup marketing',
-    'startup growth strategy',
-    'Toronto entrepreneur',
-    'marketing consultant',
-    'McMaster University',
+const switzer = localFont({
+  src: [
+    { path: "../../public/fonts/switzer-regular.woff2", weight: "400", style: "normal" },
+    { path: "../../public/fonts/switzer-medium.woff2", weight: "500 700", style: "normal" },
   ],
-  authors: [{ name: 'Mina Mankarious', url: 'https://minamankarious.com' }],
-  creator: 'Mina Mankarious',
-  publisher: 'Mina Mankarious',
-  category: 'Business',
-  classification: 'Portfolio',
-  referrer: 'strict-origin-when-cross-origin',
+  display: "swap",
+  variable: "--font-switzer",
+});
+const cormorant = localFont({
+  src: [
+    { path: "../../public/fonts/cormorant-latin.woff2", weight: "300 700", style: "normal" },
+    { path: "../../public/fonts/cormorant-italic-latin.woff2", weight: "300 700", style: "italic" },
+  ],
+  display: "swap",
+  variable: "--font-cormorant",
+});
+
+export const viewport: Viewport = { themeColor: "#08090d", colorScheme: "dark" };
+export const metadata: Metadata = {
+  metadataBase: new URL(profile.url),
+  title: { default: profile.title, template: "%s | Mina Mankarious" },
+  description: profile.description,
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: `${profile.url}/about` }],
+  creator: profile.name,
+  publisher: profile.name,
+  alternates: {
+    canonical: profile.url,
+    types: { "application/rss+xml": `${profile.url}/feed.xml` },
+  },
+  manifest: "/manifest.json?v=20260921-single-m",
   openGraph: {
-    title: 'Mina Mankarious — PM & GTM at Boardy | Founder & CEO of Olunix, Toronto',
-    description:
-      'Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
-    url: 'https://minamankarious.com',
-    siteName: 'Mina Mankarious',
-    locale: 'en_US',
-    type: 'profile',
+    title: profile.title,
+    description: profile.description,
+    url: profile.url,
+    siteName: profile.name,
+    locale: "en_CA",
+    type: "website",
     images: [
       {
-        url: 'https://minamankarious.com/api/og/profile',
-        width: 1200,
-        height: 630,
-        alt: 'Mina Mankarious - PM & GTM at Boardy and Founder & CEO of Olunix',
-        type: 'image/png',
+        url: `${profile.url}/headshot.webp`,
+        width: 900,
+        height: 1200,
+        alt: profile.title,
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Mina Mankarious — PM & GTM at Boardy | Founder & CEO of Olunix',
-    description:
-      'Mina Mankarious is PM & GTM at Boardy and Founder & CEO of Olunix, helping AI startups with positioning, growth systems, and founder-led marketing. Based in Toronto, Canada.',
-    site: '@minamankarious',
-    images: [
-      {
-        url: 'https://minamankarious.com/api/og/profile',
-        alt: 'Mina Mankarious - PM & GTM at Boardy and Founder & CEO of Olunix',
-      },
-    ],
-    creator: '@minamankarious',
+    card: "summary",
+    title: profile.title,
+    description: profile.description,
+    creator: "@minamankarious",
+    images: [`${profile.url}/headshot.webp`],
   },
   robots: {
     index: true,
@@ -110,228 +69,74 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   icons: {
-    icon: '/favicon.svg',
-    apple: '/apple-icon.png',
+    icon: [
+      { url: "/favicon.ico?v=20260921-single-m", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+      { url: "/favicon.svg?v=20260921-single-m", type: "image/svg+xml", sizes: "any" },
+    ],
+    shortcut: "/favicon.ico?v=20260921-single-m",
+    apple: [{ url: "/apple-icon.png?v=20260921-single-m", type: "image/png", sizes: "180x180" }],
   },
-  verification: {
-    google: 'rZIuYERXXV18304PIGZJZUQ1C9Re4szYlDOskfurCxY',
-  },
-  other: {
-    'theme-color': '#050505',
-    'msapplication-TileColor': '#050505',
-    'profile:first_name': 'Mina',
-    'profile:last_name': 'Mankarious',
-    'profile:username': 'minamankarious',
-  },
+  verification: { google: "rZIuYERXXV18304PIGZJZUQ1C9Re4szYlDOskfurCxY" },
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const organizationSchema = {
-    '@type': 'Organization',
-    '@id': 'https://olunix.com/#organization',
-    name: 'Olunix',
-    url: 'https://olunix.com',
-    description: 'Marketing and consulting firm helping AI startups with strategic growth',
-    foundingDate: '2024-09-01',
-    founder: {
-      '@id': 'https://minamankarious.com/#person',
-    },
-    logo: {
-      '@type': 'ImageObject',
-      url: 'https://minamankarious.com/olunix.svg',
-      width: 200,
-      height: 200,
-    },
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Toronto',
-      addressRegion: 'Ontario',
-      addressCountry: 'CA',
-    },
-    sameAs: ['https://olunix.com', 'https://www.crunchbase.com/organization/olunix'],
-    makesOffer: {
-      '@id': 'https://olunix.com/#vantage',
-    },
-  };
-
-  // NOTE: the canonical Person entity (https://minamankarious.com/#person)
-  // is defined ONCE, on /about (src/app/about/page.tsx). Everything below
-  // references it by @id only. Do not redefine it here — a Person node
-  // repeated on every route is the duplication that muddies entity
-  // resolution.
-
-  const websiteSchema = {
-    '@type': 'WebSite',
-    '@id': 'https://minamankarious.com/#website',
-    url: 'https://minamankarious.com',
-    name: 'Mina Mankarious',
-    alternateName: ['Mina Mankarious Portfolio', 'minamankarious.com'],
-    description: 'Official website of Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix.',
-    publisher: {
-      '@id': 'https://minamankarious.com/#person',
-    },
-    inLanguage: 'en-US',
-    copyrightHolder: {
-      '@id': 'https://minamankarious.com/#person',
-    },
-    copyrightYear: new Date().getFullYear(),
-  };
-
-  const siteNavigationElements = [
-    { name: 'About', url: 'https://minamankarious.com/about', description: 'About Mina Mankarious — PM & GTM at Boardy, Founder & CEO of Olunix' },
-    { name: 'Work', url: 'https://minamankarious.com/work', description: 'Case studies by Mina Mankarious & Olunix' },
-    { name: 'Articles', url: 'https://minamankarious.com/articles', description: 'Essays on AI startup marketing, entrepreneurship, and growth strategy' },
-    { name: 'Positioning Grader', url: 'https://minamankarious.com/positioning-grader', description: 'Grade your AI startup positioning — free tool' },
-    { name: 'Newsletter', url: 'https://minamankarious.com/newsletter', description: 'Subscribe to essays on entrepreneurship, marketing, and growth' },
-
-  ].map((item, i) => ({
-    '@type': 'SiteNavigationElement',
-    position: i + 1,
-    name: item.name,
-    description: item.description,
-    url: item.url,
-  }));
-
-  const serviceSchema = {
-    '@type': 'Service',
-    '@id': 'https://minamankarious.com/#services',
-    name: 'Olunix Consulting Services',
-    provider: { '@id': 'https://olunix.com/#organization' },
-    areaServed: ['US', 'CA'],
-    serviceType: 'Marketing Consulting',
-    description:
-      'Structured strategy for technical founders who need commercial traction. Positioning, founder-led growth, and marketing systems for AI startups.',
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: 'Consulting Services',
-      itemListElement: [
-        {
-          '@type': 'OfferCatalog',
-          name: 'Positioning & Messaging',
-          description:
-            'Clarify category, ICP, and value narrative so buyers understand your advantage quickly.',
-        },
-        {
-          '@type': 'OfferCatalog',
-          name: 'Founder-Led Growth',
-          description:
-            'Build a trust engine around founder voice, strategic content, and high-signal relationships.',
-        },
-        {
-          '@type': 'OfferCatalog',
-          name: 'Marketing Systems',
-          description:
-            'Design execution cadence, ownership, and channel priorities tied to pipeline outcomes.',
-        },
-      ],
-    },
-    audience: {
-      '@type': 'Audience',
-      audienceType: 'AI Startups',
-      geographicArea: {
-        '@type': 'AdministrativeArea',
-        name: 'North America',
-      },
-    },
-  };
-
-  const vantageSchema = {
-    '@type': 'SoftwareApplication',
-    '@id': 'https://olunix.com/#vantage',
-    name: 'Vantage by Olunix',
-    url: 'https://olunix.com/lab',
-    description:
-      'AI-powered positioning platform for startup founders. Nine guided modules that replace what agencies charge thousands for — positioning audit, audience discovery, competitive analysis, headline testing, go-to-market strategy, brand identity, messaging playbook, content engine, and launch readiness.',
-    creator: {
-      '@id': 'https://minamankarious.com/#person',
-    },
-    provider: {
-      '@id': 'https://olunix.com/#organization',
-    },
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    dateCreated: '2024-09-01',
-    offers: [
+}: Readonly<{ children: React.ReactNode }>) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      personSchema,
+      organizationSchema,
       {
-        '@type': 'Offer',
-        name: 'Free',
-        price: '0',
-        priceCurrency: 'USD',
-        description: 'Includes The Breakdown — a full AI-powered positioning audit.',
-        availability: 'https://schema.org/InStock',
-      },
-      {
-        '@type': 'Offer',
-        name: 'Pro',
-        price: '30',
-        priceCurrency: 'USD',
-        billingIncrement: 'P1M',
-        priceValidUntil: '2026-12-31',
-        description: 'All 9 modules: audit, audience discovery, competitive analysis, headline testing, GTM strategy, brand identity, messaging playbook, content engine, and launch readiness.',
-        availability: 'https://schema.org/InStock',
+        "@type": "WebSite",
+        "@id": `${profile.url}/#website`,
+        url: profile.url,
+        name: profile.name,
+        description: profile.description,
+        publisher: { "@id": profile.id },
+        inLanguage: "en-CA",
       },
     ],
   };
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [organizationSchema, vantageSchema, websiteSchema, serviceSchema, ...siteNavigationElements],
-  };
-
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${cormorant.variable} ${ebGaramond.variable} ${playfair.variable}`}
-    >
+    <html lang="en" className={`${switzer.variable} ${cormorant.variable}`}>
       <head>
-        <link rel="preload" href="/fonts/switzer-regular.woff2" as="font" type="font/woff2" crossOrigin="" />
-        <link rel="me" href="https://www.linkedin.com/in/mina-mankarious" />
-        <link rel="me" href="https://x.com/minamankarious" />
-        <link rel="me" href="https://github.com/zmsmina-art" />
-        <link rel="me" href="https://www.youtube.com/@Mankariouss" />
-        <link rel="me" href="https://mankarious.medium.com" />
-        <link rel="me" href="https://minamankarious.substack.com" />
-        <link rel="me" href="https://www.crunchbase.com/person/mina-mankarious" />
-        <link rel="me" href="https://theorg.com/org/boardy/org-chart/mina-mankarious" />
+        <link rel="me" href={profile.linkedin} />
+        <link rel="me" href={profile.github} />
         <link rel="me" href="https://www.wikidata.org/wiki/Q138001904" />
-        <link rel="alternate" type="application/rss+xml" title="Mina Mankarious" href="/feed.xml" />
-      </head>
-      <body className="antialiased">
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `document.body.classList.toggle('has-site-theme',!!document.querySelector('main.site-theme'))`,
-          }}
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title="Mina Mankarious"
+          href="/feed.xml"
         />
+      </head>
+      <body className="mm-site antialiased">
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <SiteLoader />
-        <ScrollProgress />
-        <InkCursor />
-        <div className="paper-fx" aria-hidden="true" />
-        <LenisProvider />
-        <LayoutRuntime />
         <SiteNav />
-<script
+        <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
-        <div className="page-shell">
+        <div className="mm-page-shell">
           {children}
           <SiteFooter />
         </div>
-        {process.env.VERCEL && <><Analytics /><SpeedInsights /></>}
+        {process.env.VERCEL && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );

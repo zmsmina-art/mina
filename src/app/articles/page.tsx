@@ -1,42 +1,43 @@
-import { Metadata } from 'next';
-import ArticlesPageClient from '@/components/ArticlesPageClient';
-import { getArticleSummaries } from '@/data/articles';
+import { Metadata } from "next";
+import ArticlesPageClient from "@/components/ArticlesPageClient";
+import { getArticleSummaries } from "@/data/articles";
+import { profile } from "@/lib/profile";
 
 export const metadata: Metadata = {
-  title: 'Articles — Mina Mankarious on AI Startups, Marketing & Growth',
+  title: "Articles — Building, Marketing & Perspective",
   description:
-    'Essays and insights on AI startup marketing, entrepreneurship, and growth strategy. Written by Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix.',
+    "Essays and insights on AI startup marketing, entrepreneurship, and growth strategy. Written by Mina Mankarious, founder of Olunix and creator of Vantage and Deal Partner Program Manager at Boardy.",
   alternates: {
-    canonical: 'https://minamankarious.com/articles',
+    canonical: "https://minamankarious.com/articles",
   },
   openGraph: {
-    title: 'Articles — Mina Mankarious on AI Startups, Marketing & Growth',
+    title: "Articles — Mina Mankarious on AI Startups, Marketing & Growth",
     description:
-      'Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious.',
-    url: 'https://minamankarious.com/articles',
-    siteName: 'Mina Mankarious',
-    type: 'website',
+      "Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious.",
+    url: "https://minamankarious.com/articles",
+    siteName: "Mina Mankarious",
+    type: "website",
     images: [
       {
-        url: 'https://minamankarious.com/api/og/profile',
-        width: 1200,
-        height: 630,
-        alt: 'Mina Mankarious articles and insights',
-        type: 'image/png',
+        url: profile.portrait,
+        width: 900,
+        height: 1200,
+        alt: "Portrait of Mina Mankarious",
+        type: "image/webp",
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Articles — Mina Mankarious on AI Startups, Marketing & Growth',
+    card: "summary",
+    title: "Articles — Mina Mankarious on AI Startups, Marketing & Growth",
     description:
-      'Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious.',
-    site: '@minamankarious',
-    creator: '@minamankarious',
+      "Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious.",
+    site: "@minamankarious",
+    creator: "@minamankarious",
     images: [
       {
-        url: 'https://minamankarious.com/api/og/profile',
-        alt: 'Mina Mankarious articles and insights',
+        url: profile.portrait,
+        alt: "Portrait of Mina Mankarious",
       },
     ],
   },
@@ -46,52 +47,56 @@ export default function ArticlesPage() {
   const articles = getArticleSummaries();
 
   const breadcrumbJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
     itemListElement: [
       {
-        '@type': 'ListItem',
+        "@type": "ListItem",
         position: 1,
-        name: 'Home',
-        item: 'https://minamankarious.com',
+        name: "Home",
+        item: "https://minamankarious.com",
       },
       {
-        '@type': 'ListItem',
+        "@type": "ListItem",
         position: 2,
-        name: 'Articles',
-        item: 'https://minamankarious.com/articles',
+        name: "Articles",
+        item: "https://minamankarious.com/articles",
       },
     ],
   };
 
   const blogJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Blog',
-    '@id': 'https://minamankarious.com/articles/#blog',
-    name: 'Articles by Mina Mankarious',
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": "https://minamankarious.com/articles/#blog",
+    name: "Articles by Mina Mankarious",
     description:
-      'Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious, PM & GTM at Boardy and Founder & CEO of Olunix.',
-    url: 'https://minamankarious.com/articles',
+      "Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious, founder of Olunix and creator of Vantage and Deal Partner Program Manager at Boardy.",
+    url: "https://minamankarious.com/articles",
     publisher: {
-      '@type': 'Person',
-      '@id': 'https://minamankarious.com/#person',
-      name: 'Mina Mankarious',
+      "@type": "Person",
+      "@id": "https://minamankarious.com/#person",
+      name: "Mina Mankarious",
+      url: `${profile.url}/about`,
     },
     isPartOf: {
-      '@id': 'https://minamankarious.com/#website',
+      "@id": "https://minamankarious.com/#website",
     },
     blogPost: articles.map((article) => ({
-      '@type': 'BlogPosting',
+      "@type": "BlogPosting",
+      "@id": `${profile.url}/articles/${article.slug}#article`,
       headline: article.title,
       description: article.excerpt,
       url: `https://minamankarious.com/articles/${article.slug}`,
       datePublished: article.publishedAt,
       dateModified: article.updatedAt,
       author: {
-        '@type': 'Person',
-        '@id': 'https://minamankarious.com/#person',
-        name: 'Mina Mankarious',
+        "@type": "Person",
+        "@id": "https://minamankarious.com/#person",
+        name: "Mina Mankarious",
+        url: `${profile.url}/about`,
       },
+      isPartOf: { "@id": `${profile.url}/articles/#blog` },
     })),
   };
 

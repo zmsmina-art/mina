@@ -1,0 +1,92 @@
+/* The live sculpture fills the stage; identity and destinations stay still. */
+.mm-glass-stage {
+  position: relative;
+  width: var(--glass-size, 640px);
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+.mm-glass-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mm-glass-renderer {
+  position: absolute;
+  inset: 0;
+}
+.mm-glass-fallback {
+  object-fit: contain;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 48%, transparent 74%);
+  mask-image: radial-gradient(ellipse at center, #000 48%, transparent 74%);
+}
+.mm-glass-art canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mm-glass-monogram {
+  position: absolute;
+  z-index: 2;
+  top: 43%;
+  left: 54%;
+  width: 50%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 1px 1px #0008);
+}
+.mm-glass-nav {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+}
+.mm-glass-link {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 8px 10px;
+  color: #fff;
+  font: 500 18px/1.4 var(--mm-sans);
+  letter-spacing: .015em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  transition: color .2s ease, border-color .2s ease;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: #71538433;
+}
+.mm-glass-link svg { width: 16px; height: 16px; flex-shrink: 0; transition: transform .2s ease; }
+.mm-glass-link-work { left: -8px; top: 60%; transform: translate(-100%, -50%); }
+.mm-glass-link-writing { left: 42%; top: -2%; }
+.mm-glass-link-about { left: calc(100% + 8px); top: 58%; transform: translateY(-50%); }
+.mm-glass-stage .mm-glass-link:focus-visible {
+  outline: 1px solid #cbbbd8;
+  outline-offset: 3px;
+  border-radius: 3px;
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mm-glass-link:hover { color: #fff; }
+  .mm-glass-link:hover svg { transform: translate(2px, -2px); }
+}
+@media (max-width: 800px) {
+  .mm-glass-link {
+    font-size: 16px;
+    gap: 8px;
+    padding-inline: 10px;
+    background: radial-gradient(ellipse, #040306 30%, #040306ed 54%, #04030600 76%);
+    text-shadow: 0 1px 3px #000, 0 0 6px #000;
+  }
+  .mm-glass-link-work { left: 14%; transform: translate(-50%, -50%); }
+  .mm-glass-link-about { left: 85%; top: 61%; transform: translate(-50%, -50%); }
+  .mm-glass-link-writing { top: -2%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-glass-link, .mm-glass-link svg { transition: none; }
+  .mm-glass-link:hover svg { transform: none; }
+}

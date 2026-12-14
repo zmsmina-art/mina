@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { FAQ_ITEMS } from '@/data/positioning-grader';
 import { decodeResult } from '@/lib/positioning-grader';
 import PositioningGraderClient from '@/components/PositioningGraderClient';
+import { profile } from '@/lib/profile';
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -26,7 +27,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const ogParams = shared
     ? `?type=positioning&grade=${encodeURIComponent(shared.g)}&score=${shared.s}&name=${encodeURIComponent(shared.n)}&tier=${encodeURIComponent(shared.t)}&d=${encodeURIComponent(shared.d)}`
     : '';
-  const ogUrl = `https://minamankarious.com/api/og${ogParams}`;
+  const image = {
+    url: shared ? `${profile.url}/api/og${ogParams}` : profile.portrait,
+    width: shared ? 1200 : 900,
+    height: shared ? 630 : 1200,
+    type: shared ? 'image/png' : 'image/webp',
+    alt: shared ? 'AI Startup Positioning Grader' : 'Mina Mankarious, creator of the Positioning Grader',
+  };
 
   return {
     title,
@@ -51,15 +58,15 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       url: 'https://minamankarious.com/positioning-grader',
       siteName: 'Mina Mankarious',
       type: 'website',
-      images: [{ url: ogUrl, width: 1200, height: 630, alt: 'AI Startup Positioning Grader' }],
+      images: [image],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: shared ? 'summary_large_image' : 'summary',
       title,
       description,
       creator: '@minamankarious',
       site: '@minamankarious',
-      images: [{ url: ogUrl, alt: 'AI Startup Positioning Grader' }],
+      images: [image],
     },
   };
 }

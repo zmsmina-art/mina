@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Mina Mankarious',
+  title: 'Privacy Policy',
   description:
     'Privacy policy for minamankarious.com — what data is collected, how it is used, and third-party services.',
   alternates: {
@@ -21,23 +21,23 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://minamankarious.com/api/og/profile',
-        width: 1200,
-        height: 630,
+        url: 'https://minamankarious.com/headshot.webp',
+        width: 900,
+        height: 1200,
         alt: 'Mina Mankarious',
-        type: 'image/png',
+        type: 'image/webp',
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'Privacy Policy | Mina Mankarious',
     description: 'Privacy policy for minamankarious.com.',
     site: '@minamankarious',
     creator: '@minamankarious',
     images: [
       {
-        url: 'https://minamankarious.com/api/og/profile',
+        url: 'https://minamankarious.com/headshot.webp',
         alt: 'Mina Mankarious',
       },
     ],

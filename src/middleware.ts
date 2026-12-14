@@ -1,8 +1,21 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getAllPersonaSlugs } from "@/data/positioning-grader-personas";
 
 const ADMIN_PREFIX = "/admin";
 const AUTH_REALM = "Admin";
+const PERSONA_PREFIX = "/positioning-grader/";
+const personaSlugs = new Set(getAllPersonaSlugs());
+
+function missingPersona(request: NextRequest) {
+  const notFoundUrl = request.nextUrl.clone();
+  notFoundUrl.pathname = "/404";
+  notFoundUrl.search = "";
+  return NextResponse.rewrite(notFoundUrl, {
+    status: 404,
+    headers: { "X-Robots-Tag": "noindex" },
+  });
+}
 
 /** Constant-time string comparison to prevent timing attacks. */
 function safeEqual(a: string, b: string): boolean {
@@ -40,6 +53,19 @@ function invalidConfiguration() {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // These pages read search parameters for shared results, so their streamed
+  // notFound() response can be too late to change HTTP 200 to HTTP 404.
+  if (pathname.startsWith(PERSONA_PREFIX)) {
+    let slug: string;
+    try {
+      slug = decodeURIComponent(pathname.slice(PERSONA_PREFIX.length)).replace(/\/$/, "");
+    } catch {
+      return missingPersona(request);
+    }
+    if (!personaSlugs.has(slug)) return missingPersona(request);
+    return NextResponse.next();
+  }
 
   if (!pathname.startsWith(ADMIN_PREFIX)) {
     return NextResponse.next();
@@ -81,5 +107,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/positioning-grader/:persona+"],
 };

@@ -1,0 +1,142 @@
+/* Three moments suspended in a little space. The photographs keep their colour. */
+.mm-identity {
+  position: relative;
+  width: min(100%, calc((100svh - 242px) * 1.1111));
+  max-width: 600px;
+  aspect-ratio: 10 / 9;
+  height: auto;
+  max-height: 100%;
+  min-width: 0;
+  margin: 0;
+  justify-self: end;
+  isolation: isolate;
+  contain: layout;
+}
+.mm-photo-atmosphere {
+  position: absolute;
+  inset: 7% 0 2%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #39205552, transparent 68%);
+}
+.mm-photo-plane {
+  position: absolute;
+  margin: 0;
+  transform: rotate(var(--plane-angle));
+  animation: mm-photo-arrive 1.15s cubic-bezier(.19, 1, .22, 1) both;
+  animation-delay: var(--plane-delay);
+  transition: translate .25s ease;
+}
+.mm-photo-surface {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #b6a5c544;
+  border-radius: 5px;
+  background: #15121bdd;
+  box-shadow: 0 24px 48px #0006, 0 0 0 5px #c8b3da08;
+  animation: mm-photo-float var(--float-duration) ease-in-out infinite;
+  animation-delay: var(--float-delay);
+  will-change: transform;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.mm-photo-surface img { object-fit: cover; filter: none; }
+.mm-photo-plane:hover,
+.mm-photo-plane:focus-within { translate: 0 -4px; z-index: 6; }
+.mm-photo-plane:hover .mm-photo-surface,
+.mm-photo-plane:focus-within .mm-photo-surface {
+  animation-play-state: paused;
+  border-color: #ddd1e7;
+  box-shadow: 0 28px 60px #0007, 0 0 0 5px #b39ac218;
+}
+.mm-identity .mm-photo-surface:focus-visible {
+  outline: 2px solid #e2d8eb;
+  outline-offset: 5px;
+}
+.mm-photo-caption {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #d3c4df33;
+  border-radius: 3px;
+  background: #0c0b12db;
+  color: #f2f0f5;
+  font: 400 12px/1.2 var(--mm-sans);
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.mm-photo-caption svg { flex-shrink: 0; }
+.mm-photo-plane-main .mm-photo-caption { left: auto; right: 12px; }
+.mm-photo-plane-candid .mm-photo-caption { left: 8px; bottom: 14px; padding: 7px; gap: 6px; font-size: 11px; }
+.mm-photo-plane-main {
+  --plane-angle: 2.5deg;
+  --plane-delay: .1s;
+  --float-duration: 10s;
+  --float-delay: -2s;
+  --float-distance: -7px;
+  z-index: 3;
+  top: 6%;
+  left: 32%;
+  width: 61%;
+  height: 81%;
+}
+.mm-photo-plane-main .mm-photo-surface {
+  border-color: #d3c8dd55;
+  border-radius: 5px 19px 5px 5px;
+  box-shadow: 0 28px 60px #0007, 0 0 0 6px #aa8ec90a;
+}
+.mm-photo-plane-main img { object-position: 50% 30%; }
+.mm-photo-plane-candid {
+  --plane-angle: -7deg;
+  --plane-delay: .24s;
+  --float-duration: 12s;
+  --float-delay: -5s;
+  --float-distance: 6px;
+  z-index: 2;
+  top: 15%;
+  left: 5%;
+  width: 27%;
+  height: 51%;
+}
+.mm-photo-plane-candid img { object-position: 50% 38%; }
+.mm-photo-plane-event {
+  --plane-angle: -4deg;
+  --plane-delay: .4s;
+  --float-duration: 11s;
+  --float-delay: -4s;
+  --float-distance: -5px;
+  z-index: 4;
+  left: 8%;
+  bottom: 5%;
+  width: 48%;
+  height: 30%;
+}
+.mm-photo-plane-event img { object-position: 59% 38%; }
+@keyframes mm-photo-arrive {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) rotate(calc(var(--plane-angle) - 2deg)); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotate(var(--plane-angle)); }
+}
+@keyframes mm-photo-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, var(--float-distance), 0); }
+}
+@media (max-width: 800px) { .mm-identity { display: none; } }
+@media (max-height: 650px) {
+  .mm-photo-caption { left: 7px; bottom: 7px; padding: 6px; gap: 6px; font-size: 10px; }
+  .mm-photo-plane-main .mm-photo-caption { right: 7px; }
+  .mm-photo-plane-candid .mm-photo-caption { left: 6px; bottom: 8px; padding: 5px; gap: 4px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-photo-plane, .mm-photo-surface { animation: none; will-change: auto; transition: none; }
+  .mm-photo-plane:hover, .mm-photo-plane:focus-within { translate: none; }
+}

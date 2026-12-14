@@ -1,0 +1,14 @@
+/* These routes still use the original tool/form/prose components.
+   Keep their existing styling intact without adding it to the homepage. */
+@import './theme.css';
+@import './components.css';
+@import './responsive.css';
+
+/* All live interfaces share the same font; code retains its monospace face. */
+.mm-site .site-theme,
+.mm-site .site-theme p,
+.mm-site .site-theme .text-sm,
+.mm-site .site-theme .text-xs,
+.mm-site .site-theme .text-site-kicker {
+  font-family: var(--font-outfit), Arial, sans-serif;
+}
