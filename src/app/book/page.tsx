@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     canonical: "https://minamankarious.com/book",
   },
   openGraph: {
-    title: "Book a Call with Mina Mankarious — AI Startup Strategy",
+    title: "Book a Call with mina mankarious — AI Startup Strategy",
     description:
       "Schedule a 30-minute strategy call with Mina Mankarious, founder of Olunix and creator of Vantage and Deal Partner Program Manager at Boardy. Discuss positioning, growth, or business development.",
     url: "https://minamankarious.com/book",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Book a Call with Mina Mankarious — AI Startup Strategy",
+    title: "Book a Call with mina mankarious — AI Startup Strategy",
     description:
       "Schedule a 30-minute strategy call with Mina Mankarious, founder of Olunix and creator of Vantage and Deal Partner Program Manager at Boardy. Discuss positioning, growth, or business development.",
     images: [

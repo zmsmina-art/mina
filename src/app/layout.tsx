@@ -1,35 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import { profile, personSchema, organizationSchema } from "@/lib/profile";
 import "./globals.css";
-import "./overhaul.css";
-import "./route-surfaces.css";
 
-const switzer = localFont({
-  src: [
-    { path: "../../public/fonts/switzer-regular.woff2", weight: "400", style: "normal" },
-    { path: "../../public/fonts/switzer-medium.woff2", weight: "500 700", style: "normal" },
-  ],
-  display: "swap",
-  variable: "--font-switzer",
-});
-const cormorant = localFont({
-  src: [
-    { path: "../../public/fonts/cormorant-latin.woff2", weight: "300 700", style: "normal" },
-    { path: "../../public/fonts/cormorant-italic-latin.woff2", weight: "300 700", style: "italic" },
-  ],
-  display: "swap",
-  variable: "--font-cormorant",
-});
-
-export const viewport: Viewport = { themeColor: "#08090d", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#f8f5ea", colorScheme: "light" };
 export const metadata: Metadata = {
   metadataBase: new URL(profile.url),
-  title: { default: profile.title, template: "%s | Mina Mankarious" },
+  title: { default: profile.title.replace(profile.name, profile.name.toLowerCase()), template: "%s | mina mankarious" },
   description: profile.description,
   applicationName: profile.name,
   authors: [{ name: profile.name, url: `${profile.url}/about` }],
@@ -104,8 +85,9 @@ export default function RootLayout({
     ],
   };
   return (
-    <html lang="en" className={`${switzer.variable} ${cormorant.variable}`}>
+    <html lang="en-CA">
       <head>
+        <style>{"@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}"}</style>
         <link rel="me" href={profile.linkedin} />
         <link rel="me" href={profile.github} />
         <link rel="me" href="https://www.wikidata.org/wiki/Q138001904" />
@@ -115,6 +97,12 @@ export default function RootLayout({
           title="Mina Mankarious"
           href="/feed.xml"
         />
+        <link rel="preload" href="/fonts/switzer-regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-css-tags -- Shared with the standalone HTML documents. */}
+        <link rel="stylesheet" href="/folio/base.css" />
+        {/* eslint-disable-next-line @next/next/no-css-tags -- Shared route motion. */}
+        <link rel="stylesheet" href="/folio/motion.css" />
       </head>
       <body className="mm-site antialiased">
         <a href="#main-content" className="skip-link">
@@ -129,8 +117,9 @@ export default function RootLayout({
         />
         <div className="mm-page-shell">
           {children}
-          <SiteFooter />
         </div>
+        <SiteFooter />
+        <Script src="/folio/site.js" strategy="afterInteractive" />
         {process.env.VERCEL && (
           <>
             <Analytics />

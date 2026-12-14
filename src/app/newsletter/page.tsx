@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: 'Newsletter | Mina Mankarious',
+    title: 'Newsletter | mina mankarious',
     description,
     url: 'https://minamankarious.com/newsletter',
     siteName: 'Mina Mankarious',
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'Newsletter | Mina Mankarious',
+    title: 'Newsletter | mina mankarious',
     description,
     site: '@minamankarious',
     creator: '@minamankarious',

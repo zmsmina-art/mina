@@ -1,0 +1,345 @@
+.voyage {
+  position:relative; isolation:isolate; display:flex; align-items:center;
+  height:100svh; min-height:max(640px,45vw); overflow:hidden;
+  --sky-paper:#fff0d9 url('/folio/prints/paper.webp') top left / 680px auto;
+  background:#fff3e1;
+}
+.voyage::before {
+  content:""; position:absolute; inset:0; z-index:-3;
+  background:var(--sky-paper); filter:saturate(.86) brightness(1.024);
+}
+.voyage-art {
+  position:absolute; inset:0; z-index:-2; overflow:hidden; pointer-events:none;
+  filter:saturate(.86) brightness(1.024);
+}
+.plate {
+  position:absolute; width:100%; max-width:none; height:auto; bottom:0;
+  max-height:106%; right:0;
+  aspect-ratio:1672/941;
+  opacity:0;
+  --sky:linear-gradient(transparent,#000 14%);
+  mask-image:var(--sky);
+  transition:opacity .34s .53s;
+}
+.plate img { position:absolute; inset:0; width:100%; height:100% }
+.plate-pastures { --sky:linear-gradient(transparent 5%,#000 16%) }
+.plate.is-current { z-index:1; opacity:1; transition:opacity .48s ease-out }
+@media(prefers-reduced-motion:no-preference) {
+  .plate.is-current.reveal {
+    animation:develop .92s cubic-bezier(.42,.15,.24,.99);
+  }
+  @keyframes develop {
+    from { opacity:0 }
+  }
+  @supports(mask-composite:intersect) {
+    .plate.is-current.reveal {
+      transition:none;
+      mask-image:var(--sky),radial-gradient(ellipse farthest-side at 76% 45%, #000 48%, transparent 100%);
+      mask-repeat:no-repeat;
+      mask-position:center,76% 45%;
+      mask-size:100% 100%, 300% 300%;
+      mask-composite:intersect;
+    }
+    @keyframes develop {
+      0% { mask-size:100% 100%, 0% 0% }
+      100% { mask-size:100% 100%, 300% 300% }
+    }
+  }
+}
+.voyage::after {
+  position:absolute; content:""; z-index:-1; inset:auto 0 0;
+  height:15%; background:linear-gradient(transparent,rgba(8,29,60,.62) 52%,rgba(8,29,60,.9));
+  pointer-events:none;
+}
+.intro { position:relative; margin-left:8.45vw; padding-bottom:8.5svh }
+.origin {
+  display:flex; align-items:center; gap:14px; margin-bottom:clamp(21px,3.3vh,42px);
+  font:500 clamp(11px,.87vw,15px)/1.2 var(--sans); text-transform:uppercase; letter-spacing:.2em;
+}
+.origin::after { content:""; background:var(--gold); width:clamp(44px,4.8vw,100px); height:1px; opacity:.7 }
+#hero-name {
+  margin-left:-.032em;
+  font:500 min(8.36vw,13.5svh)/.88 var(--display);
+  letter-spacing:-.049em;
+}
+#hero-name span { display:block }
+.intro-bio {
+  max-width:min(33.5vw,28em);
+  margin-top:clamp(21px,3.4svh,46px);
+  font:400 clamp(17px,1.34vw,26px)/1.55 var(--sans); letter-spacing:-.014em;
+  text-wrap:pretty;
+}
+.intro-bio a { font-weight:500; border-bottom:1px solid #976c3670; transition:border-color .3s }
+.intro-bio a:hover { border-color:var(--ink) }
+.intro-actions { display:flex; align-items:center; gap:clamp(27px,2.65vw,54px); margin-top:clamp(24px,4vh,50px) }
+.intro-actions a { font-size:clamp(15px,1.08vw,22px); min-height:clamp(50px,3.8vw,74px) }
+.intro-actions .btn { padding-inline:1.6em }
+.voyage-controls {
+  position:absolute; left:var(--edge); right:var(--edge); bottom:clamp(22px,4.4svh,60px);
+  display:flex; justify-content:space-between; align-items:center; color:#fff9eb;
+  text-shadow:0 2px 9px #061633;
+}
+.descend {
+  display:flex; align-items:center; min-height:46px; gap:14px;
+  font:500 12px/1 var(--sans); letter-spacing:.16em; text-transform:uppercase;
+}
+.descend .od-arrow { transform:rotate(90deg) }
+.descend:hover .od-arrow { transform:translateY(4px) rotate(90deg) }
+.plates { display:flex; align-items:center; gap:12px; --tap:46px; --offset:-10px }
+/* Reserve the pause button's space while the print and animation load. */
+@media(prefers-reduced-motion:no-preference) {
+  .plates:not(:has(.motion-toggle:not([hidden])))::after {
+    content:""; flex:none; width:var(--tap); margin-right:var(--offset);
+  }
+}
+.caption { white-space:nowrap; display:flex; align-items:center; gap:16px; font:500 italic 23px/1 var(--display); margin-right:12px }
+.caption span:first-child { display:flex; align-items:center; gap:15px; font:500 18px/1 var(--display); letter-spacing:.04em }
+.caption span:first-child::after { content:""; width:44px; height:1px; background:#fff9ebaa }
+.plates button {
+  display:grid; place-items:center; width:var(--tap); height:var(--tap); color:inherit;
+  border:1px solid #fff9ebbd; border-radius:50%; background:#102f5444;
+  transition:background-color .3s,color .3s,transform .25s var(--ease);
+}
+.plates button { flex:none; touch-action:manipulation }
+.plates .motion-toggle { background:transparent; border-color:transparent; margin-right:var(--offset) }
+.plates .motion-toggle svg { width:22px; height:22px }
+.descend, .intro-actions a { touch-action:manipulation }
+@media(hover:hover) and (pointer:fine) {
+  .plates button:hover { background:var(--paper); color:var(--ink) }
+  .plates .motion-toggle:hover { background:#102f5477; color:var(--paper) }
+}
+.plates button svg { transition:scale .2s var(--ease) }
+.plates button .od-arrow { width:22px }
+.plates button:first-of-type .od-arrow { transform:scaleX(-1) }
+@media(prefers-reduced-motion:no-preference) {
+  .intro > *, .voyage-controls { animation:rise .9s var(--ease) backwards }
+  .intro h1 { animation:ink-title .88s .07s var(--ease) backwards }
+  .plates button:active svg { scale:.93 }
+  .plates button:active .od-arrow { translate:2px 0 }
+  .plates button:first-of-type:active .od-arrow { translate:-2px 0 }
+  .intro-bio { animation-delay:.14s }
+  .intro-actions { animation-delay:.2s }
+  .voyage-controls { animation-delay:.3s }
+}
+@media(min-width:761px) and (min-aspect-ratio:21/20) {
+  .plate { bottom:-2% }
+}
+@media(min-width:761px) and (min-aspect-ratio:3/2) {
+  .plate { bottom:-3.7%; max-height:100% }
+  .voyage-art::after {
+    content:""; position:absolute; inset:0; z-index:2; background:var(--sky-paper);
+    mask-image:radial-gradient(ellipse 28% 24% at 20% 55%,black 55%,transparent);
+  }
+  .intro { padding-bottom:12svh }
+  .intro-bio { margin-top:2.7svh }
+  .intro-actions { margin-top:3.5svh }
+}
+@media(min-width:1221px) and (max-width:1350px) {
+  .intro-actions { gap:27px }
+  .intro-actions a { gap:14px }
+}
+@media(max-width:1220px) {
+  .intro { margin-left:6.5vw }
+  #hero-name { font-size:8.38vw }
+  .intro-bio { max-width:36vw; font-size:16px }
+  .intro-actions { gap:23px }
+  .intro-actions a { font-size:14px; gap:12px }
+  .intro-actions .btn { padding-inline:17px }
+  .intro-actions svg { width:21px }
+}
+@media(min-width:761px) and (max-width:920px) and (min-aspect-ratio:21/20) {
+  .intro { margin-left:5.6vw; padding-bottom:13svh }
+  .intro-actions { gap:17px }
+  .intro-actions a { gap:8px }
+  .intro-actions .link-arrow svg { display:none }
+  .intro-bio { max-width:38vw }
+}
+
+/* Portrait layout. The text determines its own height, and the print takes
+   the remaining space. Allow taller type to push the print down naturally. */
+@media(max-aspect-ratio:21/20), (max-width:760px) {
+  .voyage {
+    display:grid; grid-template-columns:100%; grid-template-rows:max-content minmax(max(196px,54vw),1fr);
+    align-items:start; height:auto; min-height:100svh;
+  }
+  .intro {
+    grid-row:1; margin:0 auto; text-align:center; max-width:100%;
+    padding:calc(var(--header-h) + 4svh) 0 0;
+  }
+  .origin { justify-content:center; margin-bottom:20px }
+  .origin::after { display:none }
+  #hero-name { font-size:10.5vw; line-height:1; word-spacing:.08em }
+  #hero-name span { display:inline }
+  .intro-bio { max-width:min(530px,78vw); font-size:18px; margin:20px auto 0 }
+  .intro-actions { justify-content:center; margin-top:22px }
+  .voyage-art {
+    grid-row:2; position:relative; align-self:stretch; container-type:size;
+    background:none;
+  }
+  .plate {
+    width:126%; width:clamp(106%,181cqh,133%);
+    min-width:100%; right:-3%; bottom:0; max-height:none;
+  }
+  .voyage::after { height:max(95px,12%) }
+  .voyage-controls { bottom:max(14px,env(safe-area-inset-bottom)) }
+}
+@media(max-width:760px) {
+  .intro { padding-top:calc(var(--header-h) + clamp(12px,3.2svh,32px)) }
+  #hero-name { font-size:12vw; line-height:.89; word-spacing:normal }
+  #hero-name span { display:block }
+  .intro-bio { margin:18px auto 0; font-size:16px; max-width:min(430px,88vw); line-height:1.5 }
+  .intro-actions { margin-top:18px; gap:22px }
+  .intro-actions a { min-height:48px; gap:10px }
+  .origin { font-size:10.5px; margin-bottom:18px }
+  .plate { width:134%; width:clamp(108%,180cqh,150%); right:-4% }
+  .descend span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+  .descend { width:48px; min-height:48px; justify-content:center; flex:none }
+  .caption { font-size:20px; gap:10px; margin-right:3px }
+  .caption span:first-child { font-size:16px; gap:10px }
+  .caption span:first-child::after { width:22px }
+  .plates { gap:8px; --tap:48px; --offset:0px }
+
+  .voyage-controls {
+    left:max(10px,env(safe-area-inset-left)); right:max(10px,env(safe-area-inset-right));
+    bottom:max(10px,env(safe-area-inset-bottom));
+  }
+}
+@media(max-width:540px) {
+  #hero-name { font-size:min(18vw,9svh); letter-spacing:-.05em }
+  .origin { margin-bottom:17px }
+  .intro-actions { margin-top:20px; gap:18px }
+  .intro-actions .link-arrow { padding-inline:4px }
+  .plate { width:150%; width:clamp(116%,180cqh,190%); right:-9% }
+  .voyage::after { height:max(96px,11%) }
+}
+@media(max-width:540px) and (max-height:740px) {
+  .intro { padding-top:calc(var(--header-h) + clamp(3px,2svh - 6px,10px)) }
+  .origin { margin-bottom:11px }
+  .intro-bio { margin-top:13px; line-height:1.42 }
+  .intro-actions { margin-top:14px }
+  .plate { width:130%; width:clamp(116%,178cqh,180%); right:-6% }
+}
+@media(max-width:410px) {
+  .plates { gap:6px }
+  .caption { font-size:18px; gap:7px }
+  .caption span:first-child { gap:7px }
+  .caption span:first-child::after { width:13px }
+}
+@media(max-width:374px) {
+  .intro-bio { font-size:15px }
+  .intro-actions { gap:14px }
+  .intro-actions a { font-size:13.5px; gap:7px }
+  .intro-actions .btn { padding-inline:13px }
+  .caption span:first-child::after { display:none }
+  .caption { font-size:17px }
+  .plates { gap:5px }
+}
+@media(max-width:350px) {
+  .caption span:first-child { display:none }
+  .caption { margin-right:0; font-size:16px }
+  .voyage-controls { left:6px; right:6px; bottom:max(6px,env(safe-area-inset-bottom)) }
+  .plates { --tap:46px }
+}
+@media(max-width:540px) and (max-height:610px) {
+  .origin { margin-bottom:8px }
+  .intro-bio { margin-top:10px; line-height:1.38 }
+  .intro-actions { margin-top:11px }
+}
+
+@media(max-width:310px) {
+  .intro-actions svg { display:none }
+  .intro-actions a { font-size:13px }
+  .caption { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+}
+@media(max-height:540px) and (max-aspect-ratio:1/1) and (max-width:540px) {
+  #hero-name { font-size:12vw; line-height:1 }
+  #hero-name span { display:inline }
+  .intro-bio { font-size:15px }
+  .intro-actions a { min-height:44px }
+  .voyage { grid-template-rows:max-content minmax(max(170px,50vw),1fr) }
+}
+
+/* Short landscape screens have room alongside the illustration. Keep the
+   portrait layout's reading order, with a separate lane for the controls. */
+@media(max-height:540px) and (min-aspect-ratio:13/10) {
+  .voyage {
+    display:flex; align-items:center; min-height:100svh; height:auto;
+    --side:max(4.5vw,env(safe-area-inset-left));
+    --floor:max(6px,env(safe-area-inset-bottom));
+  }
+  .intro {
+    text-align:left; margin:0 0 0 var(--side); width:46vw;
+    padding:var(--header-h) 0 calc(58px + var(--floor));
+  }
+  .origin {
+    font-size:10px; margin:0 0 clamp(7px,2.35svh,14px); justify-content:flex-start; gap:11px;
+  }
+  .origin::after { display:block; width:42px }
+  #hero-name {
+    font-size:min(6.4vw,13.5svh); line-height:1; letter-spacing:-.05em; word-spacing:.033em;
+  }
+  #hero-name span { display:inline }
+  .intro-bio {
+    font-size:clamp(14px,1.92vw,17px); margin:clamp(8px,2.6svh,14px) 0 0;
+    line-height:1.42; max-width:min(45vw,27em);
+  }
+  .intro-actions { margin-top:clamp(10px,3.8svh,20px); gap:clamp(13px,2.35vw,25px); justify-content:flex-start }
+  .intro-actions a { gap:8px; min-height:46px; font-size:clamp(13px,1.8vw,15px) }
+  .intro-actions .btn { padding-inline:clamp(12px,2vw,20px) }
+  .intro-actions .link-arrow svg { display:block }
+  .voyage-art {
+    position:absolute; inset:0; container-type:normal; background:transparent;
+    mask-image:linear-gradient(90deg,transparent max(34%,100% - 185svh),black max(59%,100% - 157svh));
+  }
+  .plate { width:min(100%,185svh); min-width:0; right:0; bottom:0; max-height:100% }
+  .voyage-art::after { content:none }
+  .voyage::after {
+    background:linear-gradient(transparent,rgba(9,32,64,.76) 47%,#0d284b);
+    height:clamp(76px,20svh,100px);
+    mask-image:linear-gradient(90deg,transparent 25%,black min(56%,100% - 365px));
+  }
+  .voyage-controls { left:var(--side); right:max(3.6vw,env(safe-area-inset-right)); bottom:var(--floor) }
+  .descend { color:var(--ink); text-shadow:none; min-width:46px; width:auto; justify-content:flex-start; min-height:46px; gap:10px; font-size:10px }
+  .descend span { position:static; width:auto; height:auto; clip-path:none }
+  .caption { font-size:20px; margin-right:4px; gap:10px }
+  .caption span:first-child { display:flex; font-size:16px; gap:9px }
+  .caption span:first-child::after { display:block; width:24px }
+  .plates { gap:8px; --tap:46px; --offset:0px }
+}
+@media(max-height:540px) and (min-aspect-ratio:13/10) and (max-width:680px) {
+  .intro { width:48vw }
+  .plate-pastures { --sky:linear-gradient(transparent calc(var(--header-h) * .6),#000 calc(var(--header-h) + 15px)) }
+  .descend { width:46px; justify-content:center }
+  .descend span { position:absolute; width:1px; height:1px; clip-path:inset(50%) }
+  .voyage::after { mask-image:linear-gradient(90deg,transparent 14%,black max(26%,100% - 360px)) }
+  .intro-actions .link-arrow svg { display:none }
+  .intro-bio { max-width:48vw }
+  .intro-actions { gap:14px }
+  .intro-actions a { font-size:13px }
+  .intro-actions .btn { padding-inline:11px }
+}
+@media(max-height:540px) and (min-aspect-ratio:13/10) and (max-width:540px) {
+  .intro { width:54vw }
+  .intro-bio { max-width:54vw }
+  .intro-actions .btn svg { display:none }
+  .caption span:first-child { display:none }
+}
+@media(max-height:349px) and (min-aspect-ratio:13/10) {
+  .origin { margin-bottom:5px }
+  .intro-bio { margin-top:6px; line-height:1.3 }
+  .intro-actions { margin-top:7px }
+  .intro-actions a { min-height:44px }
+  .intro { padding-top:var(--header-h); padding-bottom:calc(51px + var(--floor)) }
+}
+@media(max-height:300px) and (min-aspect-ratio:13/10) {
+  .origin { display:none }
+  .intro-bio { font-size:14px; line-height:1.28; margin-top:4px }
+  .intro-actions { margin-top:5px }
+  .intro { padding-bottom:calc(48px + var(--floor)) }
+}
+@media(max-height:270px) and (min-aspect-ratio:13/10) {
+  .intro-bio { font-size:13px }
+  .intro-actions { gap:12px }
+  .intro { width:51vw }
+  .intro-bio { max-width:51vw }
+}

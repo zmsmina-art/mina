@@ -1,7 +1,8 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Main pages are standalone HTML documents. */
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import NewsletterForm from '@/components/NewsletterForm';
 import { track } from '@vercel/analytics/react';
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, Copy, Loader2, Pencil, RefreshCw } from 'lucide-react';
 import {
@@ -82,36 +83,30 @@ function safeTrack(name: string, properties?: Record<string, string | number | b
 }
 
 function scoreColor(score: number): string {
-  if (score >= 80) return '#22c55e';
+  if (score >= 80) return '#206147';
   if (score >= 60) return 'var(--accent-purple-soft)';
-  if (score >= 40) return '#f59e0b';
-  return '#ef4444';
+  if (score >= 40) return '#885510';
+  return '#a03026';
 }
 
 function gradeColor(letter: string): string {
-  if (letter.startsWith('A')) return '#22c55e';
+  if (letter.startsWith('A')) return '#206147';
   if (letter.startsWith('B')) return 'var(--accent-purple-soft)';
-  if (letter.startsWith('C')) return '#f59e0b';
-  return '#ef4444';
+  if (letter.startsWith('C')) return '#885510';
+  return '#a03026';
 }
 
 // ── Animated Score Bar ───────────────────────────────────────────────
 
 function AnimatedBar({ score, delay = 0 }: { score: number; delay?: number }) {
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const t = setTimeout(() => setWidth(score), delay + 50);
-    return () => clearTimeout(t);
-  }, [score, delay]);
-
   return (
-    <div className="relative h-1.5 flex-1 rounded-full bg-[rgba(255,255,255,0.1)] overflow-hidden">
+    <div className="relative h-1.5 flex-1 rounded-full bg-[var(--mm-rule)] overflow-hidden">
       <div
-        className="h-full rounded-full"
+        className="score-bar h-full rounded-full"
         style={{
-          width: `${width}%`,
+          width: `${score}%`,
           background: scoreColor(score),
-          transition: `width 700ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+          animationDelay: `${delay}ms`,
         }}
       />
     </div>
@@ -121,18 +116,24 @@ function AnimatedBar({ score, delay = 0 }: { score: number; delay?: number }) {
 // ── Animated Counter ─────────────────────────────────────────────────
 
 function Counter({ target, duration = 900, delay = 0 }: { target: number; duration?: number; delay?: number }) {
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(target);
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(target);
+      return;
+    }
+    setValue(0);
+    let frame = 0;
     const t = setTimeout(() => {
       const start = performance.now();
       const step = (now: number) => {
         const p = Math.min((now - start) / duration, 1);
         setValue(Math.round((1 - Math.pow(1 - p, 3)) * target));
-        if (p < 1) requestAnimationFrame(step);
+        if (p < 1) frame = requestAnimationFrame(step);
       };
-      requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     }, delay);
-    return () => clearTimeout(t);
+    return () => { clearTimeout(t); cancelAnimationFrame(frame); };
   }, [target, duration, delay]);
   return <>{value}</>;
 }
@@ -140,21 +141,8 @@ function Counter({ target, duration = 900, delay = 0 }: { target: number; durati
 // ── Reveal Wrapper ───────────────────────────────────────────────────
 
 function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setVisible(true), delay);
-    return () => clearTimeout(t);
-  }, [delay]);
-
   return (
-    <div
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0,0,0)' : 'translate3d(0,18px,0)',
-        transition: 'opacity 450ms cubic-bezier(0.22,1,0.36,1), transform 450ms cubic-bezier(0.16,1,0.3,1)',
-      }}
-    >
+    <div className={cn('score-reveal', className)} style={{ animationDelay: `${delay}ms` }}>
       {children}
     </div>
   );
@@ -267,7 +255,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
     setPhase('analyzing');
 
     requestAnimationFrame(() => {
-      analyzeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      analyzeRef.current?.scrollIntoView({ block: 'center' });
     });
 
     const trimmedInput = {
@@ -277,7 +265,9 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
       targetAudience: input.targetAudience.trim(),
     };
 
-    const minDelay = new Promise((r) => setTimeout(r, ANALYZE_DURATION_MS));
+    const minDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? Promise.resolve()
+      : new Promise((resolve) => setTimeout(resolve, ANALYZE_DURATION_MS));
 
     let nextResult: PositioningResult;
     try {
@@ -302,7 +292,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
     sessionStorage.removeItem(SESSION_KEY);
 
     requestAnimationFrame(() => {
-      setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      setTimeout(() => resultRef.current?.scrollIntoView({ block: 'start' }), 60);
     });
 
     safeTrack('positioning_grader_completed', {
@@ -328,7 +318,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
     setCompetitorError('');
     setCompetitorResult(null);
     sessionStorage.removeItem(SESSION_KEY);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
     safeTrack('positioning_grader_reset');
   }, []);
 
@@ -462,13 +452,13 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
       <main id="main-content" className="page-enter marketing-main site-theme pt-20" data-static-motion="true">
         <section className="command-section page-gutter pt-8 pb-6 md:pt-12 md:pb-8">
           <div className="mx-auto w-full max-w-3xl">
-            <Link
+            <a
               href={personaOverrides?.backLink?.href ?? '/'}
               className="mb-8 flex w-fit items-center gap-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
             >
               <ArrowLeft size={14} />
               {personaOverrides?.backLink?.text ?? 'Back home'}
-            </Link>
+            </a>
 
             <article
               className="rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] p-6 text-center sm:p-8"
@@ -500,10 +490,10 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
             </article>
 
             <div className="mt-6 text-center" data-motion="rise" style={motionDelay(240)}>
-              <Link href="/positioning-grader" className="accent-btn">
+              <a href="/positioning-grader" className="accent-btn">
                 Grade your own headline
                 <ArrowUpRight size={15} />
-              </Link>
+              </a>
             </div>
           </div>
         </section>
@@ -514,18 +504,21 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
 
   // ── Main View ──────────────────────────────────────────────────────
 
+  const audienceExample = personaOverrides?.placeholders?.targetAudience ?? 'e.g. Series A SaaS founders';
+  const competitorExample = 'e.g. AI-powered automation for teams';
+
   return (
     <main id="main-content" className="page-enter marketing-main site-theme pt-20" data-static-motion="true">
       {/* Hero */}
       <section className="command-section page-gutter pt-8 pb-6 md:pt-12 md:pb-8" data-section-theme="positioning-hero">
         <div className="mx-auto w-full max-w-3xl">
-          <Link
+          <a
             href={personaOverrides?.backLink?.href ?? '/'}
             className="mb-8 flex w-fit items-center gap-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
             <ArrowLeft size={14} />
             {personaOverrides?.backLink?.text ?? 'Back home'}
-          </Link>
+          </a>
 
           <p className="command-label mb-2">
             Positioning Grader
@@ -540,14 +533,14 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
           </p>
 
           <div className="mt-5">
-            <Link
+            <a
               href="/roast"
-              className="ghost-btn px-4 py-2 text-sm"
+              className="mm-text-link"
               onClick={() => safeTrack('positioning_grader_to_roast_click')}
             >
-              Want the viral version? Roast your startup URL
+              Roast your startup URL
               <ArrowUpRight size={14} />
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -567,15 +560,16 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                   className="rounded-xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.04)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none"
                 />
               </label>
-              <label className="flex flex-col gap-1.5">
+              <label className="mm-example-field flex flex-col gap-1.5">
                 <span className="text-site-kicker text-[var(--text-dim)]">Target Audience</span>
                 <input
                   type="text"
                   value={input.targetAudience}
                   onChange={(e) => updateField('targetAudience', e.target.value)}
-                  placeholder={personaOverrides?.placeholders?.targetAudience ?? 'e.g. Series A SaaS founders'}
+                  placeholder={audienceExample}
                   className="rounded-xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.04)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none"
                 />
+                <span className="mm-example" aria-hidden="true">{audienceExample}</span>
               </label>
             </div>
 
@@ -601,7 +595,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
               />
             </label>
 
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p className="text-sm text-red-800">{error}</p>}
 
             <button type="button" className="accent-btn" onClick={handleSubmit}>
               Grade my positioning
@@ -621,8 +615,8 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                 className="absolute inset-0 rounded-full border-2 border-[var(--accent-purple)]"
                 style={{ animation: 'pg-spin 1.2s cubic-bezier(0.22,1,0.36,1) infinite', borderTopColor: 'transparent', borderRightColor: 'transparent' }}
               />
-              <div className="absolute inset-3 rounded-full bg-[rgba(255, 255, 255,0.12)]" style={{ animation: 'pg-pulse 1.2s ease-in-out infinite' }} />
-              <div className="absolute inset-6 rounded-full bg-[rgba(255, 255, 255,0.22)]" style={{ animation: 'pg-pulse 1.2s ease-in-out infinite 0.2s' }} />
+              <div className="absolute inset-3 rounded-full bg-[var(--mm-sky)]" style={{ animation: 'pg-pulse 1.2s ease-in-out infinite' }} />
+              <div className="absolute inset-6 rounded-full bg-[var(--mm-rule)]" style={{ animation: 'pg-pulse 1.2s ease-in-out infinite 0.2s' }} />
             </div>
 
             <p className="text-sm uppercase tracking-[0.14em] text-[var(--accent-purple-soft)]" style={{ animation: 'pg-in 400ms ease forwards' }}>
@@ -751,9 +745,9 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                       <div key={i} className="flex gap-2.5 text-sm" style={{ animation: `pg-in 250ms ease ${i * 50}ms both`, opacity: 0 }}>
                         <span className={cn(
                           'mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-xs',
-                          flag.category === 'buzzword' && 'bg-red-500/20 text-red-400',
-                          flag.category === 'vague' && 'bg-amber-500/20 text-amber-400',
-                          flag.category === 'self_referential' && 'bg-purple-500/20 text-purple-300',
+                          flag.category === 'buzzword' && 'bg-red-500/20 text-red-800',
+                          flag.category === 'vague' && 'bg-amber-500/20 text-amber-900',
+                          flag.category === 'self_referential' && 'bg-indigo-500/10 text-indigo-900',
                         )}>
                           {flag.category === 'buzzword' ? 'Buzzword' : flag.category === 'vague' ? 'Vague' : 'Self-ref'}
                         </span>
@@ -799,6 +793,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
               <article className="rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.02)]">
                 <button
                   type="button"
+                  aria-expanded={competitorOpen}
                   className="flex w-full items-center justify-between p-5 text-left transition-colors hover:bg-[rgba(255,255,255,0.02)]"
                   onClick={() => {
                     const willOpen = !competitorOpen;
@@ -809,7 +804,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                   <p className="command-label">Compare with a competitor</p>
                   <ChevronDown size={16} className={cn('shrink-0 text-[var(--text-dim)] transition-transform duration-200', competitorOpen && 'rotate-180')} />
                 </button>
-                <div className="overflow-hidden transition-all duration-300" style={{ maxHeight: competitorOpen ? '800px' : '0px', opacity: competitorOpen ? 1 : 0 }}>
+                <div hidden={!competitorOpen}>
                   <div className="space-y-4 px-5 pb-5">
                     <div className="grid gap-3 md:grid-cols-2">
                       <label className="flex flex-col gap-1.5">
@@ -822,18 +817,19 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                           className="rounded-xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.04)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none"
                         />
                       </label>
-                      <label className="flex flex-col gap-1.5">
+                      <label className="mm-example-field flex flex-col gap-1.5">
                         <span className="text-site-kicker text-[var(--text-dim)]">Competitor Headline</span>
                         <input
                           type="text"
                           value={competitorHeadline}
                           onChange={(e) => { setCompetitorHeadline(e.target.value); setCompetitorError(''); }}
-                          placeholder="e.g. AI-powered automation for teams"
+                          placeholder={competitorExample}
                           className="rounded-xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.04)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none"
                         />
+                        <span className="mm-example" aria-hidden="true">{competitorExample}</span>
                       </label>
                     </div>
-                    {competitorError && <p className="text-sm text-red-400">{competitorError}</p>}
+                    {competitorError && <p className="text-sm text-red-800">{competitorError}</p>}
                     <button
                       type="button"
                       className="ghost-btn px-4 py-2 text-sm"
@@ -862,10 +858,10 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                                   <span>{userDim.score} vs {compDim.score}</span>
                                 </div>
                                 <div className="flex gap-1">
-                                  <div className="h-1.5 flex-1 rounded-full bg-[rgba(255,255,255,0.1)] overflow-hidden">
+                                  <div className="h-1.5 flex-1 rounded-full bg-[var(--mm-rule)] overflow-hidden">
                                     <div className="h-full rounded-full" style={{ width: `${userDim.score}%`, background: scoreColor(userDim.score), transition: 'width 500ms ease' }} />
                                   </div>
-                                  <div className="h-1.5 flex-1 rounded-full bg-[rgba(255,255,255,0.1)] overflow-hidden">
+                                  <div className="h-1.5 flex-1 rounded-full bg-[var(--mm-rule)] overflow-hidden">
                                     <div className="h-full rounded-full" style={{ width: `${compDim.score}%`, background: scoreColor(compDim.score), transition: 'width 500ms ease' }} />
                                   </div>
                                 </div>
@@ -877,10 +873,10 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                         {/* Win/loss summary */}
                         <div className="space-y-1.5 text-sm">
                           {competitorResult.userWins.length > 0 && (
-                            <p className="text-[#22c55e]">You win on: {competitorResult.userWins.join(', ')}</p>
+                            <p className="text-[#206147]">You win on: {competitorResult.userWins.join(', ')}</p>
                           )}
                           {competitorResult.competitorWins.length > 0 && (
-                            <p className="text-[#ef4444]">They beat you on: {competitorResult.competitorWins.join(', ')}</p>
+                            <p className="text-[#a03026]">They beat you on: {competitorResult.competitorWins.join(', ')}</p>
                           )}
                           {competitorResult.ties.length > 0 && (
                             <p className="text-[var(--text-dim)]">Tied on: {competitorResult.ties.join(', ')}</p>
@@ -906,16 +902,16 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                           {copied ? <Check size={14} /> : <Copy size={14} />}
                           {copied ? 'Unique link copied' : 'Copy unique result link'}
                         </button>
-                        <Link href={bookHref} className="ghost-btn px-4 py-2 text-sm" onClick={() => safeTrack('positioning_grader_book_click', { grade: result.grade.letter, score: result.overallScore })}>
+                        <a href={bookHref} className="ghost-btn px-4 py-2 text-sm" onClick={() => safeTrack('positioning_grader_book_click', { grade: result.grade.letter, score: result.overallScore })}>
                           Get in touch
                           <ArrowUpRight size={15} />
-                        </Link>
+                        </a>
                       </>
                     ) : (
-                      <Link href={bookHref} className="accent-btn inline-flex" onClick={() => safeTrack('positioning_grader_book_click', { grade: result.grade.letter, score: result.overallScore })}>
+                      <a href={bookHref} className="accent-btn inline-flex" onClick={() => safeTrack('positioning_grader_book_click', { grade: result.grade.letter, score: result.overallScore })}>
                         Get in touch
                         <ArrowUpRight size={15} />
-                      </Link>
+                      </a>
                     )}
                   </div>
                 </article>
@@ -927,37 +923,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
               <article className="rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.02)] p-6">
                 <p className="text-site-kicker text-[var(--text-dim)]">Stay sharp</p>
                 <p className="mt-1 text-sm text-[var(--text-muted)]">Weekly positioning breakdowns, grading insights, and frameworks for AI startup founders.</p>
-                <form
-                  className="mt-4 flex gap-2"
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const form = e.target as HTMLFormElement;
-                    const emailInput = form.elements.namedItem('nl_email') as HTMLInputElement;
-                    const email = emailInput?.value?.trim();
-                    if (!email) return;
-                    try {
-                      const res = await fetch('/api/newsletter/subscribe', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email, tag: 'grader-tool' }),
-                      });
-                      if (res.ok) {
-                        safeTrack('newsletter_subscribe', { source: 'grader-result' });
-                        emailInput.value = '';
-                        emailInput.placeholder = 'You\u2019re in!';
-                      }
-                    } catch { /* silent */ }
-                  }}
-                >
-                  <input
-                    name="nl_email"
-                    type="email"
-                    required
-                    placeholder="you@startup.com"
-                    className="flex-1 rounded-lg border border-[var(--stroke-soft)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:border-[rgba(255,255,255,0.2)] focus:outline-none"
-                  />
-                  <button type="submit" className="accent-btn whitespace-nowrap text-sm">Subscribe</button>
-                </form>
+                <NewsletterForm source="grader" />
               </article>
             </Reveal>
 
@@ -991,7 +957,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                       className="rounded-xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.04)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[rgba(255,255,255,0.4)] focus:outline-none resize-none"
                     />
                   </label>
-                  {rewriteError && <p className="text-sm text-red-400">{rewriteError}</p>}
+                  {rewriteError && <p className="text-sm text-red-800">{rewriteError}</p>}
                   <div className="flex gap-3">
                     <button
                       type="button"
@@ -1023,8 +989,8 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                       <div className="text-center">
                         <span className={cn(
                           'inline-block rounded-full px-4 py-1.5 text-lg font-semibold',
-                          comparison.overallDelta > 0 && 'bg-[rgba(34,197,94,0.15)] text-[#22c55e]',
-                          comparison.overallDelta < 0 && 'bg-[rgba(239,68,68,0.15)] text-[#ef4444]',
+                          comparison.overallDelta > 0 && 'bg-[rgba(34,197,94,0.15)] text-[#206147]',
+                          comparison.overallDelta < 0 && 'bg-[rgba(239,68,68,0.15)] text-[#a03026]',
                           comparison.overallDelta === 0 && 'bg-[rgba(255,255,255,0.08)] text-[var(--text-muted)]',
                         )}>
                           {comparison.overallDelta > 0 ? '+' : ''}{comparison.overallDelta} points
@@ -1039,7 +1005,7 @@ export default function PositioningGraderClient({ sharedParam, personaOverrides 
                             <div className="flex items-center gap-2">
                               <span className="text-[var(--text-muted)]">{dd.originalScore} &rarr; {dd.rewriteScore}</span>
                               {dd.delta !== 0 && (
-                                <span className={dd.delta > 0 ? 'text-[#22c55e]' : 'text-[#ef4444]'}>
+                                <span className={dd.delta > 0 ? 'text-[#206147]' : 'text-[#a03026]'}>
                                   {dd.delta > 0 ? '\u2191' : '\u2193'}{Math.abs(dd.delta)}
                                 </span>
                               )}
@@ -1104,7 +1070,7 @@ function SEOContent({ openFaq, setOpenFaq }: { openFaq: number | null; setOpenFa
                   <span className="pr-4 text-sm font-medium">{item.question}</span>
                   <ChevronDown size={16} className={cn('shrink-0 text-[var(--text-dim)] transition-transform duration-200', openFaq === i && 'rotate-180')} />
                 </button>
-                <div className="overflow-hidden transition-all duration-300" style={{ maxHeight: openFaq === i ? '280px' : '0px', opacity: openFaq === i ? 1 : 0 }}>
+                <div hidden={openFaq !== i}>
                   <p className="pb-4 text-sm leading-relaxed text-[var(--text-muted)]">{item.answer}</p>
                 </div>
               </div>

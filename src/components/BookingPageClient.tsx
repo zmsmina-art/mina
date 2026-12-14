@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ComponentType } from "react";
+import LandscapePrint from "./LandscapePrint";
 import { Calendar, ArrowUpRight } from "lucide-react";
 
 type BookingModalProps = {
@@ -33,7 +34,7 @@ export default function BookingPageClient() {
   };
 
   return (
-    <div className="relative z-[3]">
+    <div className="mm-booking">
       <main id="main-content" className="mm-book-page mm-wrap">
         <div className="mm-page-heading">
           <p className="mm-eyebrow">An open invitation</p>
@@ -64,6 +65,7 @@ export default function BookingPageClient() {
             Prefer email? <a href="mailto:mina@olunix.com">mina@olunix.com</a>
           </p>
         </div>
+        <LandscapePrint scene="calling" />
       </main>
 
       {open && BookingModalDialog ? (

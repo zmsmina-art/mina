@@ -1,5 +1,6 @@
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- Main pages are standalone HTML documents. */
 import Image from "next/image";
+import LandscapePrint from "./LandscapePrint";
 import { ArrowUpRight } from "lucide-react";
 import NewsletterForm from "@/components/NewsletterForm";
 export default function NewsletterPageClient() {
@@ -8,9 +9,7 @@ export default function NewsletterPageClient() {
       <div>
         <p className="mm-eyebrow">A letter, occasionally.</p>
         <h1>
-          Something
-          <br />
-          worth
+          Something worth
           <br />
           <em>passing on.</em>
         </h1>
@@ -21,30 +20,28 @@ export default function NewsletterPageClient() {
         <NewsletterForm />
       </div>
       <aside className="mm-newsletter-notes">
-        <Link href="/about" rel="author" className="mb-8 flex items-center gap-4">
+        <a href="/about" rel="author" className="mm-author">
           <Image
             src="/headshot.webp"
-            alt="Mina Mankarious"
+            alt="mina mankarious"
             width={48}
             height={64}
             className="rounded-sm"
           />
           <span>
             <span className="mm-eyebrow block">Written by</span>
-            <span>Mina Mankarious</span>
+            <span>mina mankarious</span>
           </span>
-        </Link>
-        <span className="mm-newsletter-mark" aria-hidden="true">
-          mm.
-        </span>
+        </a>
+        <LandscapePrint scene="city" />
         <ol>
           <li>Ideas you can put to work.</li>
           <li>A look behind what I’m building.</li>
           <li>A little room for perspective.</li>
         </ol>
-        <Link href="/articles" className="mm-text-link">
+        <a href="/articles" className="mm-text-link">
           Read a few essays first <ArrowUpRight size={18} />
-        </Link>
+        </a>
       </aside>
     </main>
   );

@@ -1,101 +1,27 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- The redesigned home is a standalone HTML document and requires full navigation. */
-"use client";
-
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+/* eslint-disable @next/next/no-html-link-for-pages -- All routes share ordinary document navigation. */
+import { profile } from "@/lib/profile";
+import { Brand } from "./SiteNav";
 
 export default function SiteFooter() {
-  const pathname = usePathname();
-
-  if (pathname === "/") {
-    return (
-      <footer className="mm-landing-footer">
-        <div className="mm-landing-footer-inner mm-wrap">
-          <span className="mm-landing-footer-copyright">
-            © {new Date().getFullYear()}
-            <span className="mm-landing-footer-name"> Mina Mankarious</span>
-          </span>
-          <nav className="mm-landing-footer-links" aria-label="Social links">
-            <a
-              href="https://www.linkedin.com/in/mina-mankarious"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="https://github.com/zmsmina-art"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://x.com/minamankarious"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              X
-            </a>
-          </nav>
-        </div>
-      </footer>
-    );
-  }
-
   return (
-    <footer className="mm-chrome-footer">
-      <div className="mm-chrome-footer-base mm-wrap">
-        <div className="mm-chrome-footer-grid">
-          <a
-            className="mm-chrome-footer-brand"
-            href="/"
-            aria-label="Mina Mankarious — Home"
-          >
-            <Image
-              className="mm-chrome-mark mm-chrome-mark-footer"
-              src="/monogram.svg"
-              alt=""
-              width={64}
-              height={32}
-              unoptimized
-            />
-          </a>
-          <nav className="mm-chrome-footer-links" aria-label="Social links">
-            <a
-              href="https://www.linkedin.com/in/mina-mankarious"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn <ArrowUpRight size={12} aria-hidden="true" />
-            </a>
-            <a
-              href="https://github.com/zmsmina-art"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub <ArrowUpRight size={12} aria-hidden="true" />
-            </a>
-            <a
-              href="https://x.com/minamankarious"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              X <ArrowUpRight size={12} aria-hidden="true" />
-            </a>
-          </nav>
-          <nav className="mm-chrome-footer-links mm-chrome-footer-utilities" aria-label="More from Mina">
-            <Link href="/newsletter">Newsletter</Link>
-            <Link href="/media">Media kit</Link>
-            <Link href="/positioning-grader">Positioning Grader</Link>
+    <footer className="od-footer">
+      <div className="od-inner">
+        <Brand />
+        <div className="od-credit">
+          <p>© {new Date().getFullYear()} mina mankarious <span>·</span> Toronto</p>
+          <nav aria-label="Social links">
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://x.com/minamankarious" target="_blank" rel="noopener noreferrer">X</a>
           </nav>
         </div>
-        <div className="mm-chrome-footer-bottom">
-          <span>© {new Date().getFullYear()} Mina Mankarious</span>
-          <Link href="/privacy">Privacy</Link>
-        </div>
+        <nav aria-label="Footer">
+          <a href="/media">Media kit</a>
+          <a href="/newsletter">Newsletter</a>
+          <a href="/positioning-grader">Positioning Grader</a>
+          <a href="/book">Book a call</a>
+          <a href="/privacy">Privacy</a>
+        </nav>
       </div>
     </footer>
   );

@@ -154,7 +154,6 @@ export default function SmokeBackground({ color = '#ffffff' }: { color?: string 
 
     const renderer = new Renderer(canvasRef.current);
     rendererRef.current = renderer;
-    renderer.updateColor(hexToRgb(color));
     renderer.updateScale();
 
     const onResize = () => renderer.updateScale();

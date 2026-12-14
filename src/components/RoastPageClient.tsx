@@ -1,7 +1,8 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Main pages are standalone HTML documents. */
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
+import NewsletterForm from '@/components/NewsletterForm';
 import { track } from '@vercel/analytics/react';
 import { ArrowLeft, ArrowUpRight, Check, Copy, Flame, Loader2 } from 'lucide-react';
 import { decodeRoast, encodeRoast, type RoastResult } from '@/lib/roast';
@@ -15,7 +16,6 @@ const ANALYSIS_STEPS = [
   'Scoring clarity, specificity, and differentiation...',
   'Preparing your improvement plan...',
 ];
-const SOCIAL_PROOF_LINE = '1,000+ founders already got roasted and lived to tell the tale.';
 const FORM_BENEFITS = [
   'Brutal scorecard in seconds',
   '3-5 clear fixes you can ship today',
@@ -90,19 +90,19 @@ function normalizeInputUrl(value: string): string {
 }
 
 function scoreColor(score: number): string {
-  if (score >= 80) return '#22c55e';
+  if (score >= 80) return '#206147';
   if (score >= 60) return 'var(--accent-purple-soft)';
-  if (score >= 40) return '#f59e0b';
-  return '#ef4444';
+  if (score >= 40) return '#885510';
+  return '#a03026';
 }
 
 function verdictTone(verdict: string): string {
-  if (verdict === 'Positioning Weapon' || verdict === 'Clear Contender') return 'text-[#22c55e]';
+  if (verdict === 'Positioning Weapon' || verdict === 'Clear Contender') return 'text-[#206147]';
   if (verdict === 'Promising but Fuzzy' || verdict === 'Generic Blob') return 'text-[var(--accent-purple-soft)]';
   // Backward compatibility for previously shared labels.
-  if (verdict === 'Category Flame' || verdict === 'Crispy Clean') return 'text-[#22c55e]';
+  if (verdict === 'Category Flame' || verdict === 'Crispy Clean') return 'text-[#206147]';
   if (verdict === 'Almost There' || verdict === 'Needs Seasoning') return 'text-[var(--accent-purple-soft)]';
-  return 'text-[#ef4444]';
+  return 'text-[#a03026]';
 }
 
 function splitTips(value: string): string[] {
@@ -198,7 +198,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
     setError('');
     setResult(null);
     setCopied(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
     safeTrack('roast_reset');
   }, []);
 
@@ -222,7 +222,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
     safeTrack('roast_submitted');
 
     requestAnimationFrame(() => {
-      analyzeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      analyzeRef.current?.scrollIntoView({ block: 'center' });
     });
 
     try {
@@ -249,7 +249,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
       setCopied(false);
 
       requestAnimationFrame(() => {
-        setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        setTimeout(() => resultRef.current?.scrollIntoView({ block: 'start' }), 60);
       });
 
       safeTrack('roast_completed', {
@@ -277,21 +277,6 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
     }
   }, [result, shareUrl]);
 
-  const handleShareX = useCallback(() => {
-    if (!result) return;
-    const text = `I got ${result.score}/100 (${result.verdict}) on Roast My Startup. ${result.roastLine}`;
-    const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
-    window.open(intentUrl, '_blank', 'noopener,noreferrer,width=560,height=520');
-    safeTrack('roast_share_clicked', { channel: 'x', score: result.score, verdict: result.verdict });
-  }, [result, shareUrl]);
-
-  const handleShareLinkedIn = useCallback(() => {
-    if (!result) return;
-    const intentUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
-    window.open(intentUrl, '_blank', 'noopener,noreferrer,width=760,height=620');
-    safeTrack('roast_share_clicked', { channel: 'linkedin', score: result.score, verdict: result.verdict });
-  }, [result, shareUrl]);
-
   if (shared && !result) {
     const tips = splitTips(shared.p);
     const sharedVerdict = displayVerdict(shared.v, `${shared.d}|${shared.s}|${shared.r}`);
@@ -299,13 +284,13 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
       <main id="main-content" className="page-enter marketing-main site-theme pt-20" data-static-motion="true">
         <section className="command-section page-gutter section-block">
           <div className="mx-auto w-full max-w-4xl">
-            <Link
+            <a
               href="/"
               className="mb-8 inline-flex items-center gap-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
             >
               <ArrowLeft size={14} />
               Back home
-            </Link>
+            </a>
 
             <article className="rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] p-6 sm:p-8">
               <div className="flex flex-wrap items-end justify-between gap-4">
@@ -347,14 +332,14 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
             </article>
 
             <div className="mt-6 text-center">
-              <Link
+              <a
                 href="/roast"
                 className="accent-btn"
                 onClick={() => safeTrack('roast_share_run_clicked', { source: 'shared_result' })}
               >
                 Roast your own startup
                 <ArrowUpRight size={15} />
-              </Link>
+              </a>
             </div>
           </div>
         </section>
@@ -366,13 +351,13 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
     <main id="main-content" className="page-enter marketing-main site-theme pt-20" data-static-motion="true">
       <section className="command-section page-gutter pt-8 pb-6 md:pt-12 md:pb-8" data-section-theme="roast-hero">
         <div className="mx-auto w-full max-w-4xl">
-          <Link
+          <a
             href="/"
             className="mb-8 flex w-fit items-center gap-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
             <ArrowLeft size={14} />
             Back home
-          </Link>
+          </a>
 
           <p className="command-label mb-2">Roast My Startup</p>
           <h1 className="home-heading-xl max-w-3xl">
@@ -406,7 +391,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
                 Yes, we read your homepage. No, generic messaging is not a moat.
               </p>
 
-              {error ? <p className="mt-3 text-sm text-red-400">{error}</p> : null}
+              {error ? <p className="mt-3 text-sm text-red-800">{error}</p> : null}
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button type="button" className="accent-btn" onClick={handleSubmit}>
@@ -431,9 +416,9 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
               </div>
 
               <p className="mt-4 text-xs text-[var(--text-dim)]">
-                <Link href="/articles/why-i-built-a-startup-roaster" className="underline decoration-[var(--text-dim)] underline-offset-2 transition-colors hover:text-[var(--text-muted)]">
+                <a href="/articles/why-i-built-a-startup-roaster" className="underline decoration-[var(--text-dim)] underline-offset-2 transition-colors hover:text-[var(--text-muted)]">
                   Read the story behind the roaster
-                </Link>
+                </a>
               </p>
             </div>
           </div>
@@ -456,14 +441,12 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
 
             {/* ── THE ROAST — hero moment ── */}
             <article className="roast-hero-card relative overflow-hidden rounded-2xl border border-[var(--stroke-soft)] p-8 sm:p-10 text-center">
-              <div className="roast-hero-glow" aria-hidden="true" />
 
               <p className="roast-hero-domain relative text-xs uppercase tracking-[0.18em] text-[var(--text-dim)]">
                 {result.domain}
               </p>
               <p
-                className="roast-hero-line relative mt-6 text-[clamp(2.5rem,7vw,4rem)] font-bold leading-tight text-white"
-                style={{ fontFamily: 'var(--mm-sans)' }}
+                className="roast-hero-line relative mt-6 text-[clamp(2.5rem,7vw,4rem)] leading-tight"
               >
                 {result.roastLine}
               </p>
@@ -480,6 +463,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
                   <p className={`roast-hero-verdict ml-2 text-sm uppercase tracking-[0.12em] ${verdictTone(result.verdict)}`}>{resultVerdict}</p>
                 </div>
 
+                {/* eslint-disable-next-line @next/next/no-img-element -- Dynamic third-party favicon, shown only on a result. */}
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(result.domain)}&sz=64`}
                   alt=""
@@ -581,15 +565,15 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
             <article className="rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.02)] p-6 text-center">
               <p className="text-base text-[var(--text-primary)]">{smartCta.helper}</p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-                <Link href={smartCta.href} className="accent-btn">
+                <a href={smartCta.href} className="accent-btn">
                   {smartCta.label}
                   <ArrowUpRight size={15} />
-                </Link>
+                </a>
                 {smartCta.secondaryHref && (
-                  <Link href={smartCta.secondaryHref} className="ghost-btn px-4 py-2 text-sm">
+                  <a href={smartCta.secondaryHref} className="ghost-btn px-4 py-2 text-sm">
                     {smartCta.secondaryLabel}
                     <ArrowUpRight size={14} />
-                  </Link>
+                  </a>
                 )}
                 <button type="button" className="ghost-btn px-4 py-2 text-sm" onClick={reset}>
                   Roast another startup
@@ -601,41 +585,11 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
             <article className="rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.02)] p-6">
               <p className="text-site-kicker text-[var(--text-dim)]">Stay sharp</p>
               <p className="mt-1 text-sm text-[var(--text-muted)]">Weekly positioning breakdowns, roast recaps, and frameworks for AI startup founders.</p>
-              <form
-                className="mt-4 flex gap-2"
-                onSubmit={async (e: SyntheticEvent) => {
-                  e.preventDefault();
-                  const form = e.target as HTMLFormElement;
-                  const emailInput = form.elements.namedItem('nl_email') as HTMLInputElement;
-                  const email = emailInput?.value?.trim();
-                  if (!email) return;
-                  try {
-                    const res = await fetch('/api/newsletter/subscribe', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ email, tag: 'roast-tool' }),
-                    });
-                    if (res.ok) {
-                      track('newsletter_subscribe', { source: 'roast-result' });
-                      emailInput.value = '';
-                      emailInput.placeholder = 'You\u2019re in!';
-                    }
-                  } catch { /* silent */ }
-                }}
-              >
-                <input
-                  name="nl_email"
-                  type="email"
-                  required
-                  placeholder="you@startup.com"
-                  className="flex-1 rounded-lg border border-[var(--stroke-soft)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:border-[rgba(255,255,255,0.2)] focus:outline-none"
-                />
-                <button type="submit" className="accent-btn whitespace-nowrap text-sm">Subscribe</button>
-              </form>
+              <NewsletterForm source="roast" />
             </article>
 
             {/* ── Go Deeper ── */}
-            <Link
+            <a
               href="/articles/why-i-built-a-startup-roaster"
               className="flex items-center justify-between rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.02)] p-5 transition-colors hover:border-[rgba(255,255,255,0.15)]"
             >
@@ -644,7 +598,7 @@ export default function RoastPageClient({ sharedParam }: { sharedParam: string |
                 <p className="mt-1 text-sm text-[var(--text-muted)]">Learn the positioning framework behind every roast.</p>
               </div>
               <ArrowUpRight size={16} className="flex-shrink-0 text-[var(--text-dim)]" />
-            </Link>
+            </a>
           </div>
         </section>
       )}

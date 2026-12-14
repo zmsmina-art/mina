@@ -8,7 +8,7 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: '#050505', fontFamily: 'system-ui, sans-serif' }}>
+      <body style={{ margin: 0, background: '#f8f5ea', fontFamily: 'system-ui, sans-serif' }}>
         <div
           style={{
             display: 'flex',
@@ -20,10 +20,10 @@ export default function GlobalError({
             padding: '2rem',
           }}
         >
-          <h1 style={{ color: '#f5f5f5', fontSize: '1.5rem', margin: 0 }}>
+          <h1 style={{ color: '#102f54', fontFamily: 'Georgia, serif', fontWeight: 400, fontSize: '2.25rem', margin: 0 }}>
             Something went wrong
           </h1>
-          <p style={{ color: '#a3a3a3', fontSize: '0.875rem', marginTop: '0.75rem' }}>
+          <p style={{ color: '#385370', fontSize: '0.875rem', marginTop: '0.75rem' }}>
             An unexpected error occurred. Please try again.
           </p>
           <button
@@ -33,10 +33,10 @@ export default function GlobalError({
               marginTop: '1.5rem',
               padding: '0.75rem 1.25rem',
               fontSize: '0.875rem',
-              color: '#f5f5f5',
-              background: 'rgba(255,255,255,0.12)',
+              color: '#f8f5ea',
+              background: '#102f54',
               border: '1px solid rgba(255,255,255,0.5)',
-              borderRadius: '0.5rem',
+              borderRadius: '2rem',
               cursor: 'pointer',
             }}
           >

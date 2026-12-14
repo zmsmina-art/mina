@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { biography, shortBiography, mediaUpdatedAt } from "@/lib/media";
 import { profile, publicProfiles } from "@/lib/profile";
@@ -15,18 +14,23 @@ export const metadata: Metadata = {
   alternates: { canonical: `${profile.url}/media` },
   openGraph: {
     type: "website",
-    title: "Mina Mankarious — Media Kit",
+    title: "mina mankarious — Media Kit",
     description,
     url: `${profile.url}/media`,
     images: [{ url: profile.portrait, width: 900, height: 1200, type: "image/webp", alt: "Portrait of Mina Mankarious" }],
   },
   twitter: {
     card: "summary",
-    title: "Mina Mankarious — Media Kit",
+    title: "mina mankarious — Media Kit",
     description,
     images: [profile.portrait],
   },
 };
+
+// The downloadable press copy retains conventional capitalization.
+function displayCopy(text: string) {
+  return text.replace(/\b(Mina|Mankarious)\b/g, name => name.toLowerCase());
+}
 
 export default function MediaPage() {
   const schema = {
@@ -60,7 +64,7 @@ export default function MediaPage() {
       <header className="mm-media-hero">
         <div className="mm-media-intro">
           <p className="mm-eyebrow">Media kit</p>
-          <h1>Mina<br /><em>Mankarious.</em></h1>
+          <h1>mina<br /><em>mankarious</em></h1>
           <p className="mm-lede">A proper introduction.</p>
           <a href="#biography" className="mm-text-link">Get the details <ArrowDown size={18} /></a>
           <dl className="mm-media-facts">
@@ -71,9 +75,9 @@ export default function MediaPage() {
           </dl>
         </div>
         <figure className="mm-media-portrait">
-          <Image src="/headshot.webp" alt="Portrait of Mina Mankarious, founder of Olunix" width={900} height={1200} priority sizes="(max-width: 760px) 90vw, 34vw" />
+          <Image src="/headshot.webp" alt="Portrait of mina mankarious, founder of Olunix" width={900} height={1200} priority sizes="(max-width: 760px) 90vw, 34vw" />
           <figcaption>
-            <span>Mina Mankarious</span>
+            <span>mina mankarious</span>
             <a href="/headshot.jpg" download="mina-mankarious-portrait.jpg">Download JPG <Download size={15} /></a>
           </figcaption>
         </figure>
@@ -85,9 +89,9 @@ export default function MediaPage() {
           <a href="/media/bio.txt" download="mina-mankarious-bio.txt" className="mm-text-link">Download both bios <Download size={17} /></a>
         </div>
         <div className="mm-media-bios">
-          <div><h3>Short biography</h3><p>{shortBiography}</p></div>
-          <div><h3>Longer biography</h3><p>{biography}</p></div>
-          <Link href="/about" className="mm-text-link">More about Mina <ArrowUpRight size={18} /></Link>
+          <div><h3>Short biography</h3><p>{displayCopy(shortBiography)}</p></div>
+          <div><h3>Longer biography</h3><p>{displayCopy(biography)}</p></div>
+          <a href="/about" className="mm-text-link">More about mina <ArrowUpRight size={18} /></a>
         </div>
       </section>
       <section className="mm-media-section" aria-labelledby="profiles-heading">
@@ -99,7 +103,7 @@ export default function MediaPage() {
         <div className="mm-media-profile-list">
           {publicProfiles.map((item) => (
             <a href={item.url} rel="me" key={item.name}>
-              <span>{item.name}</span><span>{item.label}</span><ArrowUpRight size={20} />
+              <span>{item.name}</span><span>{displayCopy(item.label)}</span><ArrowUpRight size={20} />
             </a>
           ))}
         </div>

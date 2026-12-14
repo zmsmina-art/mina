@@ -146,6 +146,10 @@ const nextConfig = {
         headers: securityHeaders,
       },
 
+      ...isDev ? [] : [{
+        source: '/folio/prints/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      }],
       // OG image routes must be embeddable by third-party scrapers
       // (Google, Slack, X, LinkedIn), so they opt out of same-origin CORP.
       // Covers /api/og and its sub-routes, e.g. /api/og/profile.

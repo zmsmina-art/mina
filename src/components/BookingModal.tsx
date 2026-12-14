@@ -69,7 +69,9 @@ export function BookingModal({
   onClose: () => void;
 }) {
   const motionProfile = useMotionProfile();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<Element | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -127,6 +129,29 @@ export function BookingModal({
     return () => {
       if (triggerRef.current instanceof HTMLElement) triggerRef.current.focus();
       triggerRef.current = null;
+    };
+  }, [open, mounted]);
+
+  /* Mobile keyboards can shrink and pan the visual viewport without changing 100dvh. */
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const dialog = dialogRef.current;
+    if (!open || !viewport || !dialog) return;
+    const fitDialog = (event?: Event) => {
+      if (viewport.scale !== 1) return;
+      dialog.style.setProperty('--booking-height', `${viewport.height}px`);
+      dialog.style.setProperty('--booking-top', `${viewport.offsetTop}px`);
+      if (event?.type === 'resize') {
+        const field = dialog.querySelector('input:focus, textarea:focus, select:focus');
+        field?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+    };
+    fitDialog();
+    viewport.addEventListener('resize', fitDialog);
+    viewport.addEventListener('scroll', fitDialog);
+    return () => {
+      viewport.removeEventListener('resize', fitDialog);
+      viewport.removeEventListener('scroll', fitDialog);
     };
   }, [open, mounted]);
 
@@ -237,9 +262,13 @@ export function BookingModal({
 
   /* Validate details step */
   const validateDetails = (): boolean => {
-    if (!name.trim()) return false;
+    if (!name.trim()) {
+      modalRef.current?.querySelector<HTMLInputElement>('input[autocomplete="name"]')?.focus();
+      return false;
+    }
     if (!email.trim() || !EMAIL_REGEX.test(email)) {
       setEmailError('Please enter a valid email address');
+      modalRef.current?.querySelector<HTMLInputElement>('input[type="email"]')?.focus();
       return false;
     }
     setEmailError('');
@@ -306,7 +335,8 @@ export function BookingModal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="mm-booking-dialog fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4"
+          ref={dialogRef}
+          className="mm-booking-dialog fixed inset-0 z-[200] flex items-center justify-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -329,11 +359,7 @@ export function BookingModal({
           {/* Modal card — full-screen on mobile, centered card on desktop */}
           <motion.div
             ref={modalRef}
-            className="mm-booking-card relative flex w-full flex-col border-[var(--stroke-soft)] max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none max-sm:border-0 sm:max-w-lg sm:rounded-2xl sm:border"
-            style={{
-              background: 'var(--mm-canvas)',
-              maxHeight: 'min(100dvh, 760px)',
-            }}
+            className="mm-booking-card relative flex w-full flex-col border-[var(--stroke-soft)] sm:max-w-lg sm:border"
             initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 40 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: motionProfile.reduced ? 0 : 40 }}
@@ -352,20 +378,17 @@ export function BookingModal({
               }}
             />
 
-            {/* Close button */}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-dim)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              <X size={16} />
-            </button>
-
-            <div className="flex-1 overflow-y-auto overscroll-contain px-6 pb-8 pt-8 sm:px-9 sm:pb-10 sm:pt-11">
-              {/* Progress bars */}
+            <div className="mm-booking-toolbar">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="absolute flex items-center justify-center rounded-full text-[var(--text-dim)] transition-colors hover:text-[var(--text-primary)]"
+              >
+                <X size={18} />
+              </button>
               {step !== 'success' && (
-                <div className="mb-6 flex gap-1.5">
+                <div className="flex gap-1.5">
                   {Array.from({ length: progressSteps }).map((_, i) => (
                     <div
                       key={i}
@@ -379,8 +402,16 @@ export function BookingModal({
                   ))}
                 </div>
               )}
-
-              <AnimatePresence mode="wait" initial={false}>
+            </div>
+            <div
+              ref={scrollRef}
+              className="mm-booking-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
+            >
+              <AnimatePresence
+                mode="wait"
+                initial={false}
+                onExitComplete={() => { if (scrollRef.current) scrollRef.current.scrollTop = 0; }}
+              >
                 {/* ---- Step: Pick a date ---- */}
                 {step === 'date' && (
                   <motion.div
@@ -401,7 +432,7 @@ export function BookingModal({
 
                     <motion.h3
                       className="mb-2 mt-5 text-[clamp(1.6rem,5vw,2rem)] leading-[1.1] text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--mm-sans)" }}
+                      style={{ fontFamily: "var(--mm-display)" }}
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(1)}
@@ -419,7 +450,7 @@ export function BookingModal({
                     </motion.p>
 
                     <motion.div
-                      className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+                      className="mm-booking-dates grid grid-cols-3 gap-2"
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(3)}
@@ -465,7 +496,7 @@ export function BookingModal({
 
                     <motion.h3
                       className="mb-2 mt-5 text-[clamp(1.6rem,5vw,2rem)] leading-[1.1] text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--mm-sans)" }}
+                      style={{ fontFamily: "var(--mm-display)" }}
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(1)}
@@ -506,7 +537,7 @@ export function BookingModal({
                           </button>
                         </div>
                       ) : (
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="mm-booking-times grid grid-cols-3 gap-2">
                           {availableSlots.map((slot) => {
                             const isSelected = selectedTime === slot;
                             return (
@@ -560,7 +591,7 @@ export function BookingModal({
 
                     <motion.h3
                       className="mb-2 mt-5 text-[clamp(1.6rem,5vw,2rem)] leading-[1.1] text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--mm-sans)" }}
+                      style={{ fontFamily: "var(--mm-display)" }}
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(1)}
@@ -578,13 +609,14 @@ export function BookingModal({
                     </motion.p>
 
                     <motion.div
-                      className="space-y-3"
+                      className="mm-booking-fields grid gap-3"
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(3)}
                     >
                       <input
                         type="text"
+                        autoComplete="name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Your name *"
@@ -595,6 +627,8 @@ export function BookingModal({
                       <div>
                         <input
                           type="email"
+                          autoComplete="email"
+                          aria-invalid={!!emailError}
                           value={email}
                           onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}
                           placeholder="Email address *"
@@ -603,11 +637,12 @@ export function BookingModal({
                           className="w-full rounded-lg border border-[var(--stroke-soft)] bg-[var(--mm-paper)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[var(--mm-blue)]"
                         />
                         {emailError && (
-                          <p className="mt-1.5 text-xs text-red-700">{emailError}</p>
+                          <p role="alert" className="mt-1.5 text-xs text-red-700">{emailError}</p>
                         )}
                       </div>
                       <input
                         type="text"
+                        autoComplete="organization"
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
                         placeholder="Company name"
@@ -675,7 +710,7 @@ export function BookingModal({
 
                     <motion.h3
                       className="mb-2 mt-5 text-[clamp(1.6rem,5vw,2rem)] leading-[1.1] text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--mm-sans)" }}
+                      style={{ fontFamily: "var(--mm-display)" }}
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(1)}
@@ -684,7 +719,7 @@ export function BookingModal({
                     </motion.h3>
 
                     <motion.div
-                      className="mb-6 mt-5 space-y-2.5 rounded-xl border border-[var(--stroke-soft)] bg-[var(--mm-paper)] p-5"
+                      className="mm-booking-review mb-6 mt-5 space-y-2.5 rounded-xl border border-[var(--stroke-soft)] bg-[var(--mm-paper)] p-5"
                       initial={{ opacity: 0, y: motionProfile.reduced ? 0 : 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={stepTransition(2)}
@@ -790,7 +825,7 @@ export function BookingModal({
                     </motion.div>
                     <h3
                       className="mb-2 text-2xl text-[var(--text-primary)]"
-                      style={{ fontFamily: "var(--mm-sans)" }}
+                      style={{ fontFamily: "var(--mm-display)" }}
                     >
                       Meeting booked!
                     </h3>

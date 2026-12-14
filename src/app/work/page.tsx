@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: "Work — Products, Ventures & Collaborations by Mina Mankarious",
+    title: "Work — Products, Ventures & Collaborations by mina mankarious",
     description:
       "Projects, products, and company-building by Mina Mankarious, founder of Olunix and creator of Vantage. Explore the work and the thinking behind it.",
     url: "https://minamankarious.com/work",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Work — Products, Ventures & Collaborations by Mina Mankarious",
+    title: "Work — Products, Ventures & Collaborations by mina mankarious",
     description:
       "Products, ventures, and selected company and client work by Mina Mankarious.",
     site: "@minamankarious",

@@ -1,12 +1,20 @@
 "use client";
-import { useId } from "react";
-import Link from "next/link";
+import { useEffect, useId } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 import { useNewsletterSubscribe } from "@/hooks/useNewsletterSubscribe";
-export default function NewsletterForm() {
+import { track } from "@vercel/analytics/react";
+
+export default function NewsletterForm({ source }: { source?: "grader" | "roast" }) {
   const id = useId();
   const { email, state, errorMsg, handleEmailChange, submit } =
-    useNewsletterSubscribe();
+    useNewsletterSubscribe(source ? `${source}-tool` : "website");
+
+  useEffect(() => {
+    if (source && state === "success") {
+      track("newsletter_subscribe", { source: `${source}-result` });
+    }
+  }, [source, state]);
+
   return (
     <div className="mm-subscribe">
       {state === "success" ? (
@@ -36,7 +44,7 @@ export default function NewsletterForm() {
               type="submit"
               disabled={state === "loading"}
             >
-              {state === "loading" ? "Subscribing…" : "Count me in"}
+              {state === "loading" ? "Subscribing…" : source ? "Subscribe" : "Count me in"}
               <ArrowUpRight size={18} />
             </button>
           </div>
@@ -47,7 +55,7 @@ export default function NewsletterForm() {
           )}
           <p className="mm-subscribe-note">
             Occasional emails. Unsubscribe anytime.{" "}
-            <Link href="/privacy">Privacy</Link>.
+            <a href="/privacy">Privacy</a>.
           </p>
         </form>
       )}

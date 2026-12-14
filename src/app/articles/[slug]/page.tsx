@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: `https://minamankarious.com/articles/${article.slug}`,
     },
     openGraph: {
-      title: `${article.title} | Mina Mankarious`,
+      title: `${article.title} | mina mankarious`,
       description: article.excerpt,
       url: `https://minamankarious.com/articles/${article.slug}`,
       siteName: 'Mina Mankarious',

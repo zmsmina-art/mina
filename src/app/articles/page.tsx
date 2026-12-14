@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     canonical: "https://minamankarious.com/articles",
   },
   openGraph: {
-    title: "Articles — Mina Mankarious on AI Startups, Marketing & Growth",
+    title: "Articles — mina mankarious on AI Startups, Marketing & Growth",
     description:
       "Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious.",
     url: "https://minamankarious.com/articles",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Articles — Mina Mankarious on AI Startups, Marketing & Growth",
+    title: "Articles — mina mankarious on AI Startups, Marketing & Growth",
     description:
       "Essays and insights on AI startup marketing, entrepreneurship, and growth strategy by Mina Mankarious.",
     site: "@minamankarious",

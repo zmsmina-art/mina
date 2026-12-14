@@ -1,6 +1,6 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Main pages are standalone HTML documents. */
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { track } from '@vercel/analytics/react';
 import { ArrowLeft, ArrowUpRight, Check, Copy, Download } from 'lucide-react';
@@ -205,7 +205,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
     Object.values(SESSION_KEYS).forEach((key) => sessionStorage.removeItem(key));
 
     requestAnimationFrame(() => {
-      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      resultRef.current?.scrollIntoView({ block: 'start' });
     });
 
     safeTrack('diagnostic_completed', {
@@ -297,7 +297,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
     setBriefCopied(false);
     setShareCopied(false);
     Object.values(SESSION_KEYS).forEach((key) => sessionStorage.removeItem(key));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
     safeTrack('diagnostic_reset');
   }, []);
 
@@ -308,13 +308,13 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
       <main id="main-content" className="page-enter marketing-main site-theme pt-20" data-section-theme="diagnostic">
         <section className="command-section page-gutter section-block">
           <div className="mx-auto w-full max-w-4xl">
-            <Link
+            <a
               href="/"
               className="mb-10 inline-flex items-center gap-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
             >
               <ArrowLeft size={14} />
               Back home
-            </Link>
+            </a>
 
             <article className="rounded-2xl border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] p-6 text-center sm:p-8">
               <p className="command-label mb-2">Shared GTM Diagnostic</p>
@@ -357,14 +357,14 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
             </article>
 
             <div className="mt-6 text-center">
-              <Link
+              <a
                 href="/diagnostic"
                 className="accent-btn"
                 onClick={() => safeTrack('diagnostic_share_run_clicked', { source: 'shared_result' })}
               >
                 Run your own diagnostic
                 <ArrowUpRight size={15} />
-              </Link>
+              </a>
             </div>
           </div>
         </section>
@@ -376,7 +376,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
     <main id="main-content" className="page-enter marketing-main site-theme pt-20" data-section-theme="diagnostic">
       <section className="command-section page-gutter section-block" data-section-theme="diagnostic-hero">
         <div className="mx-auto w-full max-w-5xl">
-          <Link
+          <a
             href="/"
             className="mb-10 inline-flex items-center gap-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
             data-motion="rise"
@@ -384,7 +384,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
           >
             <ArrowLeft size={14} />
             Back home
-          </Link>
+          </a>
 
           <p className="command-label mb-3" data-motion="rise" style={motionDelay(100)}>
             GTM Diagnostic
@@ -408,7 +408,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
               <p className="text-sm text-[var(--text-muted)]">Assessment progress</p>
               <p className="text-sm text-[var(--text-primary)]">{completion}%</p>
             </div>
-            <div className="mt-3 h-2 rounded-full bg-[rgba(255,255,255,0.12)]">
+            <div className="mt-3 h-2 rounded-full bg-[var(--mm-rule)]">
               <div
                 className="h-full rounded-full bg-[var(--accent-gold-soft)] transition-all duration-300"
                 style={{ width: `${completion}%` }}
@@ -501,11 +501,12 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
                             key={option.label}
                             type="button"
                             onClick={() => handleAnswer(question.id, option.score)}
+                            aria-pressed={selected === option.score}
                             className={cn(
                               'rounded-lg border px-3 py-2 text-left text-sm transition-colors',
                               selected === option.score
-                                ? 'border-[rgba(255,255,255,0.62)] bg-[rgba(255,255,255,0.13)] text-[var(--text-primary)]'
-                                : 'border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.02)] text-[var(--text-muted)] hover:border-[rgba(255,255,255,0.4)]',
+                                ? 'border-[var(--mm-ink)] bg-[var(--mm-ink)] text-[var(--mm-paper)]'
+                                : 'border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.02)] text-[var(--text-muted)] hover:border-[var(--mm-ink)]',
                             )}
                           >
                             {option.label}
@@ -519,7 +520,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
             </article>
           ))}
 
-          {error ? <p className="text-sm text-red-400">{error}</p> : null}
+          {error ? <p className="text-sm text-red-800">{error}</p> : null}
 
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className="accent-btn" onClick={handleGenerateResult}>
@@ -669,7 +670,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
                 <p className="command-label mb-4">Recommended Reading</p>
                 <div className="grid gap-3 md:grid-cols-2">
                   {recommendedResources.map((resource) => (
-                    <Link
+                    <a
                       key={resource.href}
                       href={resource.href}
                       className="rounded-lg border border-[var(--stroke-soft)] bg-[rgba(255,255,255,0.03)] p-4 transition-colors hover:border-[rgba(255,255,255,0.48)]"
@@ -678,7 +679,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
                       <p className="mt-2 text-sm leading-relaxed text-[var(--text-primary)]">
                         {resource.title}
                       </p>
-                    </Link>
+                    </a>
                   ))}
                 </div>
               </article>
@@ -716,7 +717,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
                 {briefCopied ? 'Brief copied' : 'Copy brief'}
               </button>
 
-              <Link
+              <a
                 href={bookHref}
                 className="accent-btn"
                 onClick={() =>
@@ -728,7 +729,7 @@ export default function DiagnosticPageClient({ sharedParam }: { sharedParam: str
               >
                 Book a GTM strategy call
                 <ArrowUpRight size={15} />
-              </Link>
+              </a>
             </div>
           </div>
         </section>

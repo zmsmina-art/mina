@@ -1,0 +1,51 @@
+/* All routes share a fixed masthead and a moving page beneath it. */
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none!important }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .od-header { view-transition-name:masthead }
+  ::view-transition { pointer-events:none }
+  ::view-transition-group(masthead) { animation-duration:.38s; z-index:5 }
+  ::view-transition-old(masthead), ::view-transition-new(masthead) { animation-duration:.3s }
+  ::view-transition-group(root) { animation-duration:.58s }
+  ::view-transition-old(root) { animation:leave-sheet .4s cubic-bezier(.45,0,.6,.35) both }
+  ::view-transition-new(root) { animation:arrive-sheet .64s var(--ease) both }
+  ::view-transition-image-pair(root) { isolation:isolate; background:var(--paper) }
+  ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode:normal }
+
+  @keyframes leave-sheet { to { opacity:0; transform:translateY(-2.6vh) } }
+  @keyframes arrive-sheet { from { opacity:0; transform:translateY(3.4vh) } }
+  @keyframes rise { from { opacity:0; transform:translateY(18px) } }
+  @keyframes ink-title {
+    from { opacity:0; transform:translateY(.22em); clip-path:inset(0 0 26% 0) }
+    to { opacity:1; transform:none; clip-path:inset(-20% -5% -24%) }
+  }
+  @keyframes draw { from { transform:scaleX(0) } }
+  @keyframes open-print {
+    from { opacity:0; clip-path:inset(0 0 34% 0 round 50% 50% 0 0) }
+    to { opacity:1; clip-path:inset(-26px round 0) }
+  }
+  @keyframes rule { from { border-color:transparent } }
+
+  /* The same entrance works without cross-document transitions. */
+  main:not(.od-home) h1 { animation:ink-title .76s var(--ease) backwards }
+  .page-intro, .prose, .article-deck, .mm-lede, .mm-page-shell main > form {
+    animation:rise .76s .115s var(--ease) backwards;
+  }
+  .article-byline, .filters, .mm-subscribe, .mm-book-details, .mm-media-facts {
+    animation:rise .76s .18s var(--ease) backwards;
+  }
+  .about-hero .about-portrait, .page-head::after, .mm-etching, .mm-media-portrait {
+    animation:open-print 1.05s .07s var(--ease) backwards;
+  }
+  .od-links a[aria-current]::after, .origin::after { animation:draw .8s .12s var(--ease) backwards; transform-origin:left }
+  .surfaced { animation:rise .79s var(--stagger,0ms) var(--ease) backwards }
+  .section-head.surfaced { animation:rise .68s var(--ease) backwards, rule .88s var(--ease) backwards }
+  .project.surfaced .media-frame, #about .about-portrait.surfaced img {
+    animation:open-print 1.05s var(--stagger,0ms) var(--ease) backwards;
+  }
+  @media(max-width:600px) {
+    @keyframes menu { from { opacity:.65 } }
+    .is-open .od-links { animation:menu .16s var(--ease) }
+  }
+}

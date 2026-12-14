@@ -1,5 +1,5 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Main pages are standalone HTML documents. */
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: 'Privacy Policy | Mina Mankarious',
+    title: 'Privacy Policy | mina mankarious',
     description: 'Privacy policy for minamankarious.com.',
     url: 'https://minamankarious.com/privacy',
     siteName: 'Mina Mankarious',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'Privacy Policy | Mina Mankarious',
+    title: 'Privacy Policy | mina mankarious',
     description: 'Privacy policy for minamankarious.com.',
     site: '@minamankarious',
     creator: '@minamankarious',
@@ -71,13 +71,13 @@ export default function PrivacyPage() {
     />
     <main id="main-content" className="marketing-main site-theme page-gutter pb-20 pt-28 md:pb-24 md:pt-32">
       <div className="mx-auto max-w-3xl">
-        <Link
+        <a
           href="/"
           className="mb-10 inline-flex items-center gap-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
         >
           <ArrowLeft size={14} />
           Back home
-        </Link>
+        </a>
 
         <h1 className="mb-4 text-4xl text-[var(--text-primary)] md:text-5xl">Privacy Policy</h1>
         <p className="mb-10 text-sm text-[var(--text-dim)]">Last updated: February 25, 2026</p>
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
           <section>
             <h2>Overview</h2>
             <p>
-              This website, minamankarious.com, is the personal portfolio of Mina Mankarious. Your privacy matters.
+              This website, minamankarious.com, is the personal portfolio of mina mankarious. Your privacy matters.
               This policy explains what data is collected and how it is used.
             </p>
           </section>
