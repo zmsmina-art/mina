@@ -1,3 +1,5 @@
+import { project } from './camera.js';
+
 // Each pen stroke is anchored to a stem in a 1672 × 941 print.
 // The rows give the root, elbow, tip, and weight of the stroke.
 const meadow = {
@@ -250,14 +252,21 @@ export function createGrove(scene) {
   const grass = stems(print.reeds, false, random);
   const cuts = glints(print.water, random);
   const bud = makeBud(print === meadow ? '#283c5e' : '#10264a');
-  return function draw(ctx, t, wind) {
+  return function draw(ctx, t, wind, view) {
     ctx.save();
     const opacity = ctx.globalAlpha;
     ctx.lineJoin = ctx.lineCap = 'round';
     ctx.globalAlpha = (print === meadow ? .86 : .94)*opacity;
+    ctx.save();
+    project(ctx,view,print === meadow ? .68 : .62);
     for (const stem of branches) drawStem(ctx,stem,bud,t,wind);
+    ctx.restore();
+    ctx.save();
+    project(ctx,view,.95);
     ctx.globalAlpha = .77*opacity;
     for (const stem of grass) drawStem(ctx,stem,bud,t,wind);
+    ctx.restore();
+    project(ctx,view,.58);
     ctx.fillStyle = ctx.strokeStyle = '#fffbed';
     drawGlints(ctx, cuts, t, opacity);
     if (print === meadow) drawFalls(ctx, t, opacity);

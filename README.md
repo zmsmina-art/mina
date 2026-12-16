@@ -27,7 +27,11 @@ Open [the local site](http://127.0.0.1:3038). Use `bun run dev` for editing. The
 
 The Calling, Green Pastures and A City on a Hill are imagined biblical landscapes. The gallery opens on The Calling. A shared animation clock drives the wind, surf and flight. The arrows and mobile swipes change prints. The pause control beside the arrows remembers the choice in the current tab, including on Book and Newsletter. The homepage work section uses text and links only. The Work and Writing pages retain their illustrated headings.
 
-The original images stay in place under the animated layers. The browser loads `public/folio/landscape.js` when motion is allowed. This module runs at up to 30 frames per second while the illustration is visible. `surfaces.js` uses WebGL 2 to render the sail, ocean and river, with a lighter pen-stroke version for browsers without WebGL. `flight.js` draws the doves, and `grove.js` draws olive branches, grasses, light and the waterfall. Coordinates in these modules refer to the 1672 by 941 prints. If the artwork changes, check the positions of the surface boundaries, birds and branches.
+The original images stay in place under the animated layers. When motion is allowed, `public/folio/landscape.js` renders at up to 30 frames per second while the illustration is visible. The drawing buffers follow the display density up to 3840 pixels wide. All positions refer to the original 1672 × 941 prints.
+
+- `camera.js` follows the pointer and scroll position. `relief.js` projects the illustrations onto a depth mesh and controls light on the gold leaf. The one-channel maps in `public/folio/depth/` load on demand.
+- `surfaces.js` draws the WebGL 2 scene, including the wind-driven sail, waves and drifting olive leaves. `doves.js` animates a shared bird mesh with articulated wings. `grove.js` adds strokes of grass, branches and water.
+- Without WebGL 2 the gallery uses the still print with Canvas strokes and `flight.js` birds. Reduced motion keeps the gallery static. If the artwork changes, rebuild the depth maps and check the sail, shore, branch and bird positions.
 
 The document head enables native page transitions before the browser loads external stylesheets. Keep this small inline rule on both the static pages and the Next.js layout. The header stays in place as the page changes. Browsers without cross-document transitions use the same title, illustration and scroll entrances. The system reduced-motion setting disables the animations and smooth scrolling.
 
@@ -35,7 +39,7 @@ The document head enables native page transitions before the browser loads exter
 
 On narrow screens the introduction sits above the illustration. Short landscape screens put the text beside the print. The gallery reserves space for the pause button while the first image loads. The header, navigation buttons and form controls have a minimum touch area of 44 by 44 CSS pixels.
 
-The first print uses a responsive preload and a matching picture source. Keep the two size declarations in sync. The gallery uses the same decoded image for the page and its live effects. Additional prints are requested on demand on touch devices. The artwork in `public/folio/prints` includes 1152 and 1672 pixel AVIF exports, separate Work and Writing engravings and a small paper texture. The original WebP prints are the fallback. The production server caches these derivatives for seven days. Change their paths if replacing an illustration before its cache expires.
+The first print uses a responsive preload and a matching picture source. Keep both declarations in sync with `LandscapePrint.tsx`. The gallery uses the same decoded image for the page and its live effects. Additional prints are requested on demand on touch devices. The AVIF exports come in 1152, 1672, 2560 and 3840 pixel widths. The original WebP prints are the fallback. The production server caches these derivatives for seven days. Change their paths if replacing an illustration before its cache expires. See `ARTWORK.txt` for the optional offline export process.
 
 ## Checks
 

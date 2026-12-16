@@ -54,12 +54,12 @@ button { cursor:pointer }
   position:absolute; top:50%; right:4%; transform:translateY(-50%);
   width:clamp(230px,27vw,380px);
   background:center / contain no-repeat url(/folio/prints/writing.webp);
-  background-image:image-set(url(/folio/prints/writing.avif) type("image/avif"),url(/folio/prints/writing.webp) type("image/webp"));
+  background-image:image-set(url(/folio/prints/writing.avif) type("image/avif"),url(/folio/prints/writing-960.avif) 2x type("image/avif"),url(/folio/prints/writing.webp) type("image/webp"));
 }
 .od-work .page-head::after {
   width:clamp(235px,25vw,360px);
   background-image:url(/folio/prints/work.webp);
-  background-image:image-set(url(/folio/prints/work.avif) type("image/avif"),url(/folio/prints/work.webp) type("image/webp"));
+  background-image:image-set(url(/folio/prints/work.avif) type("image/avif"),url(/folio/prints/work-960.avif) 2x type("image/avif"),url(/folio/prints/work.webp) type("image/webp"));
 }
 @media(max-width:420px) {
   .page-head::after { background-image:image-set(url(/folio/prints/writing-384.avif) type("image/avif"),url(/folio/prints/writing.webp) type("image/webp")) }

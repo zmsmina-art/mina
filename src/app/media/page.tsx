@@ -75,7 +75,7 @@ export default function MediaPage() {
           </dl>
         </div>
         <figure className="mm-media-portrait">
-          <Image src="/headshot.webp" alt="Portrait of mina mankarious, founder of Olunix" width={900} height={1200} priority sizes="(max-width: 760px) 90vw, 34vw" />
+          <Image src="/assets/portrait/mina-1500.webp" alt="Portrait of mina mankarious, founder of Olunix" width={1500} height={2000} priority quality={90} sizes="(max-width: 760px) min(90vw, 440px), min(34vw, 440px)" />
           <figcaption>
             <span>mina mankarious</span>
             <a href="/headshot.jpg" download="mina-mankarious-portrait.jpg">Download JPG <Download size={15} /></a>

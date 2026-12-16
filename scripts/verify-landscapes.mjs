@@ -79,16 +79,16 @@ async function check(mobile, reduced = false) {
     if (!still && scene === 'calling') {
       // The sky behind the second bird should never include a copy of the sun.
       // Source crops must stay aligned even when srcset changes the intrinsic size.
-      const fraction = await page.$eval('.is-current canvas.details', canvas => {
-        const scale = canvas.width / 1672;
-        const patch = canvas.getContext('2d').getImageData(1492*scale, 332*scale, 60*scale, 52*scale);
-        let gold = 0;
-        for (let i = 0; i < patch.data.length; i += 4) {
-          if (patch.data[i] - patch.data[i+2] > 72 && patch.data[i+3] > 220) gold++;
-        }
-        return gold / (patch.width * patch.height);
-      });
-      assert(fraction < .03, 'Incorrect patch behind the flying bird');
+      const region = {
+        x: plate.x + 1492*plate.width/1672, y: plate.y + 332*plate.height/941,
+        width: 60*plate.width/1672, height: 52*plate.height/941,
+      };
+      const pixels = await sharp(await page.screenshot({clip:region})).removeAlpha().raw().toBuffer();
+      let gold = 0;
+      for (let i = 0; i < pixels.length; i += 3) {
+        if (pixels[i] - pixels[i+2] > 72) gold++;
+      }
+      assert(gold / (pixels.length/3) < .03, 'Incorrect patch behind the flying bird');
     }
     const counts = {};
     for (const [name, [l, t, r, bottom]] of Object.entries(areas)) {
@@ -141,10 +141,55 @@ async function check(mobile, reduced = false) {
   assert.deepEqual(errors, []);
   await page.close();
 }
+async function checkDisplay(width, height, deviceScaleFactor, fallback = false) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
+  page.setDefaultTimeout(8000);
+  await page.setViewport({width,height,deviceScaleFactor});
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
+  if (fallback) await page.evaluateOnNewDocument(() => {
+    const create = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+      return type === 'webgl2' ? null : create.call(this,type,...args);
+    };
+  });
+  await page.goto(origin);
+  await page.waitForSelector('.plate canvas.details');
+  const scenes = fallback ? ['calling'] : ['calling', 'pastures', 'city'];
+  for (const scene of scenes) {
+    if (scene !== 'calling') await page.click('[aria-label="Next illustration"]');
+    await page.waitForSelector('.plate.is-current img[src$="' + scene + '.webp"]');
+    if (!fallback) await page.waitForFunction(name => performance.getEntriesByType('resource')
+      .some(e => e.name.endsWith('/folio/depth/'+name+'.png')), {}, scene);
+    const state = await page.$eval('.plate.is-current', plate => {
+      const image = plate.querySelector('img');
+      const {width,height} = image.getBoundingClientRect();
+      const scale = Math.min(devicePixelRatio,3840/width);
+      const target = [Math.round(width*scale),Math.round(height*scale)];
+      const buffers = [...plate.querySelectorAll('canvas:not(.outgoing)')].map(c => [c.width,c.height]);
+      const gl = plate.querySelector('canvas.surfaces')?.getContext('webgl2');
+      const file = image.currentSrc.split('/').pop();
+      return {file, target, buffers, error: gl?.getError()};
+    });
+    assert.equal(state.error, fallback ? undefined : 0, scene+' WebGL status');
+    assert.equal(state.buffers.length, fallback ? 1 : 2);
+    for (const size of state.buffers) assert.deepEqual(size,state.target);
+    assert(Number(state.file.match(/-(\d+)\.avif$/)?.[1]) >= state.target[0], state.file+' too small');
+  }
+  assert.deepEqual(errors, []);
+  console.log(width+' @'+deviceScaleFactor+'x',fallback ? 'Canvas fallback' : '3D landscapes','passed');
+  await page.close();
+}
+
 try {
   await check(false);
   await check(true);
   await check(true, true);
+  await checkDisplay(1512,982,2);
+  await checkDisplay(390,844,3);
+  await checkDisplay(1366,768,1,true);
 } finally {
   await browser.close();
 }

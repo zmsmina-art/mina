@@ -40,8 +40,9 @@
       const picture = document.createElement('picture');
       const source = document.createElement('source');
       source.type = 'image/avif';
-      source.sizes = art.querySelector('source').sizes;
-      source.srcset = '/folio/prints/' + scene.file + '-1152.avif 1152w, /folio/prints/' + scene.file + '.avif 1672w';
+      const first = art.querySelector('source');
+      source.sizes = first.sizes;
+      source.srcset = first.srcset.replaceAll('/calling', '/' + scene.file);
       picture.append(source,image);
       plate.append(picture);
       image.src = '/folio/' + scene.file + '.webp';

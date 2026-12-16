@@ -1,7 +1,7 @@
 .voyage {
   position:relative; isolation:isolate; display:flex; align-items:center;
   height:100svh; min-height:max(640px,45vw); overflow:hidden;
-  --sky-paper:#fff0d9 url('/folio/prints/paper.webp') top left / 680px auto;
+  --sky-paper:#fff0d9 url('/folio/prints/paper-720.webp') top left / 360px auto;
   background:#fff3e1;
 }
 .voyage::before {

@@ -1,5 +1,8 @@
-// The original ink is the material on two perspective surfaces. Only the sea
-// and the cloth are drawn here. The people, hull, ropes and sky stay in print.
+import { projection, material } from './relief.js';
+import { createDoves } from './doves.js';
+
+// A depth mesh carries the original ink. The sail and waves have independent
+// geometry but share the camera, wind and lighting of the landscape.
 const width = 1672;
 const tau = 2 * Math.PI;
 const clamp = n => Math.max(0, Math.min(1, n));
@@ -78,10 +81,11 @@ export function crest(x,y,t) {
 
 const vertex = `#version 300 es
 precision highp float;
+precision highp int;
 layout(location=0) in vec2 paper;
 layout(location=1) in vec2 uv;
 layout(location=2) in float mobility;
-uniform bool cloth;
+uniform int part;
 uniform float wave[21];
 uniform float t;
 uniform float wind;
@@ -91,12 +95,28 @@ out vec2 ink;
 out vec3 surface;
 out vec3 rest;
 out float strength;
+out float hemDistance;
+${projection}
 
 void main() {
   vec2 screen;
   float depth;
   ink = paper/size;
-  if (cloth) {
+  hemDistance = 1. - uv.x;
+  if (part == 3) {
+    ink = uv;
+    rest = vec3(0.);
+    gl_Position = fallingLeaf(uv,surface,strength);
+    return;
+  }
+  if (part == 0) {
+    surface = rest = vec3(0.);
+    strength = 0.;
+    gl_Position = projectPrint(paper,paper,0.);
+    return;
+  }
+  float raise = 0.;
+  if (part == 2) {
     float u=uv.x, v=uv.y;
     float hem = sin(3.141593*v);
     float body = sin(3.141593*u);
@@ -111,13 +131,14 @@ void main() {
     float fold = sin(28.*u-3.*v+3.7*t+.6*gust);
     float ripple = sin(43.*u + 6.*v + 4.9*t);
     float load = (wind-.5)*2.+gust*.48;
-    float dz = body*(23.*load + 3.4*fold + 1.25*ripple);
-    float dx = body*(-9.*load + 1.8*fold) + pow(u,4.)*(5. + 4.1*gust);
-    float dy = body*(3.1*gust+1.25*ripple+.7*fold);
+    float dz = body*(34.*load + 4.1*fold + 1.6*ripple);
+    float dx = body*(-12.*load + 2.2*fold) + pow(u,4.)*(6. + 5.*gust);
+    float dy = body*(4.*gust+1.5*ripple+.8*fold);
     surface = rest + tension*vec3(dx,dy,dz);
     depth = camera - surface.z;
     screen = center + surface.xy*camera/depth;
     strength = tension;
+    raise = tension * surface.z;
   } else {
     // Project from the camera ray onto a receding horizontal sea plane.
     float distance = ${eye}.*${focal}./(paper.y-${horizon}.);
@@ -134,33 +155,56 @@ void main() {
     screen = vec2(836.,${horizon}.)+surface.xy*${focal}./depth;
     strength = mobility;
   }
-  // Preserve perspective-correct interpolation of the original ink.
-  gl_Position = vec4((screen/size*2.-1.)*vec2(1.,-1.)*depth,0.,depth);
+  gl_Position = projectPrint(paper,screen,raise) * depth;
 }`;
 
 const fragment = `#version 300 es
 precision highp float;
+precision highp int;
 uniform sampler2D printMap;
-uniform bool cloth;
+uniform int part;
 in vec2 ink;
 in vec3 surface;
 in vec3 rest;
 in float strength;
+in float hemDistance;
 out vec4 color;
+${material}
 void main(){
-  vec3 base = texture(printMap,ink).rgb;
+  if (part == 3) {
+    vec3 normal = normalize(cross(dFdx(surface),dFdy(surface)));
+    float light = dot(normal,normalize(vec3(-.6,-.74,.4)));
+    float midrib = 1.-smoothstep(.015,.09,abs(ink.y-.5));
+    vec3 pigment = mix(vec3(.07,.15,.27),vec3(.66,.69,.69),.5+.47*light);
+    pigment += (midrib*.28+pow(max(0.,light),6.)*.65)*vec3(1.,.88,.64);
+    color = vec4(pigment,1.)*strength;
+    return;
+  }
+  vec3 base = texture(printMap,ink,-.38).rgb;
+  if (part == 0) {
+    color = vec4(illuminate(base,ink*vec2(1672.,941.)),1.);
+    return;
+  }
+  bool cloth = part == 2;
   vec3 normal = normalize(cross(dFdx(surface),dFdy(surface)));
   vec3 original = normalize(cross(dFdx(rest),dFdy(rest)));
   vec3 sun = normalize(vec3(-.6,-.72,.33));
   float delta = dot(normal-original,sun);
   // Only add the change in illumination so the plate keeps its hatching.
   float light = clamp(delta,-.6,.6)*strength;
-  vec3 lit = base + vec3(1.,.94,.84)*light*(cloth ? .18 : .14);
+  vec3 lit = base + vec3(1.,.94,.84)*light*(cloth ? .24 : .19);
   if (!cloth) {
     float foam = smoothstep(.53,.94,base.r);
     lit += vec3(1.,.92,.76)*foam*strength*clamp((rest.y-surface.y)*.009,-.05,.1);
+    // Warm, broken reflections on the faces of the waves facing the sun.
+    vec3 halfVector = normalize(vec3(.22,-.27,-.55)-normalize(surface));
+    float flash = pow(abs(dot(normal,halfVector)),28.);
+    lit += vec3(.58,.39,.18) * flash * strength * smoothstep(.11,.45,base.r);
   }
-  color=vec4(lit,1.);
+  // Blend the moving right hem into the print over one screen pixel.
+  // This keeps the curve smooth without multisampling the entire canvas.
+  float coverage = cloth ? smoothstep(0., fwidth(hemDistance)*1.3, hemDistance) : smoothstep(0.,.19,strength);
+  color=vec4(lit*coverage,coverage);
 }`;
 
 function grid(gl,nx,ny,point) {
@@ -184,14 +228,38 @@ function grid(gl,nx,ny,point) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i,size,gl.FLOAT,false,20,8*i);
   });
-  return () => {
+  return (copies=1) => {
     gl.bindVertexArray(vao);
-    gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+    if (copies>1) gl.drawElementsInstanced(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0,copies);
+    else gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+  };
+}
+
+const prints = {
+  calling: { id:0, sun:[1335,310,144] },
+  pastures: { id:1, sun:[1278,371,132] },
+  city: { id:2, sun:[1295,332,158] },
+};
+
+function texture(gl,unit) {
+  const map=gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0+unit);
+  gl.bindTexture(gl.TEXTURE_2D,map);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  for (const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) {
+    gl.texParameteri(gl.TEXTURE_2D,axis,gl.MIRRORED_REPEAT);
+  }
+  return image => {
+    gl.activeTexture(gl.TEXTURE0+unit);
+    gl.bindTexture(gl.TEXTURE_2D,map);
+    if (image) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+    gl.generateMipmap(gl.TEXTURE_2D);
   };
 }
 
 export function createSurfaces(canvas) {
-  const gl=canvas.getContext('webgl2',{antialias:false, alpha:true, depth:false, powerPreference:'low-power'});
+  const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,depth:true,powerPreference:'low-power'});
   if (!gl) return null;
   const pipeline=gl.createProgram();
   for (const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
@@ -203,38 +271,80 @@ export function createSurfaces(canvas) {
   }
   gl.linkProgram(pipeline);
   if (!gl.getProgramParameter(pipeline,gl.LINK_STATUS)) {
-    console.warn('Static cloth and water',gl.getProgramInfoLog(pipeline));
+    console.warn('Landscape unavailable',gl.getProgramInfoLog(pipeline),
+      ...gl.getAttachedShaders(pipeline).map(shader=>gl.getShaderInfoLog(shader)));
     return null;
   }
   gl.useProgram(pipeline);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-  for (const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) {
-    gl.texParameteri(gl.TEXTURE_2D,axis,gl.MIRRORED_REPEAT);
-  }
-  const locations = Object.fromEntries(['t','wind','cloth','wave'].map(n=>[n,gl.getUniformLocation(pipeline,n)]));
-  gl.uniform1fv(locations.wave,field);
+  const names=['t','wind','part','wave','scene','eye','rangeMap','relief','sunDisc','viewport'];
+  const loc=Object.fromEntries(names.map(n=>[n,gl.getUniformLocation(pipeline,n)]));
+  gl.uniform1fv(loc.wave,field);
+  gl.uniform1i(loc.rangeMap,1);
+  const paper=texture(gl,0), height=texture(gl,1);
+  height(null);
+  const hills=grid(gl,328,185,(u,v)=>[1672*u,941*v,u,v,0]);
   const sail=grid(gl,104,52,sailPoint);
+  const leaves=grid(gl,12,2,(u,v)=>[0,0,u,v,0]);
   const water={};
-  let current;
-  return (name,image,t,wind) => {
+  const birds=createDoves(gl);
+  const maps = {};
+  let current, previous, loaded;
+  return (name,image,t,wind,view) => {
     const source=image.currentSrc || image.src;
+    gl.useProgram(pipeline);
     if (source !== current && image.naturalWidth) {
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
-      gl.generateMipmap(gl.TEXTURE_2D);
+      paper(image);
       current=source;
-      water[name] ??= grid(gl,232,76,(u,v) => waterPoint(u,v,name==='city'));
     }
+    if (name !== previous) {
+      previous=name;
+      loaded=null;
+      if (!maps[name]) {
+        const map = new Image();
+        map.src='/folio/depth/'+name+'.png';
+        maps[name]=map;
+      }
+      if (name!=='pastures') water[name] ??= grid(gl,232,76,(u,v) => waterPoint(u,v,name==='city'));
+    }
+    // Never block the first paint or the controls on a depth download.
+    if (loaded===null && maps[name].naturalWidth) {
+      height(maps[name]);
+      loaded=t;
+    }
+    const amount = loaded===null ? 0 : smooth((t-loaded)/.85);
+    const scene = prints[name];
     gl.viewport(0,0,canvas.width,canvas.height);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(locations.t,t);
-    gl.uniform1f(locations.wind,wind);
-    gl.uniform1i(locations.cloth,0);
-    water[name]();
-    if (name==='calling') {
-      gl.uniform1i(locations.cloth,1);
-      sail();
+    gl.uniform2f(loc.viewport,canvas.width,canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(loc.t,t);
+    gl.uniform1f(loc.wind,wind);
+    gl.uniform1i(loc.scene,scene.id);
+    gl.uniform3fv(loc.sunDisc,scene.sun);
+    gl.uniform3f(loc.eye,view.x,view.y,view.z);
+    gl.uniform1f(loc.relief,amount);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.uniform1i(loc.part,0);
+    hills();
+
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    if (water[name]) {
+      gl.uniform1i(loc.part,1);
+      water[name]();
     }
+    if (name==='calling') {
+      gl.uniform1i(loc.part,2);
+      sail();
+    } else {
+      gl.enable(gl.DEPTH_TEST);
+      gl.uniform1i(loc.part,3);
+      leaves(4);
+      gl.disable(gl.DEPTH_TEST);
+    }
+    birds(name,t,view);
+    return amount;
   };
 }
 

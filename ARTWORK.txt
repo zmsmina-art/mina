@@ -37,4 +37,15 @@ Precise, sharp, intricate engraved details. No sea god, no laurel, no helmeted m
 
 ## Responsive exports
 
-The AVIFs in public/folio/prints use the original lossless masters for The Calling, Green Pastures and A City on a Hill. The 1672px exports use 4:4:4 at quality 65. The 1152px exports use 4:4:4 at quality 69. Work uses the upper-right engraving and Writing uses the lower-right engraving from the original vignette sheet. The paper background is a small sample of the blank sky in The Calling.
+The four original lossless masters are calling.png, pastures.png and city.png at 1672 × 941, plus vignettes.png at 1254 × 1254. Work uses the upper-right engraving and Writing uses the lower-right engraving. The paper background comes from the blank sky in The Calling.
+
+The 1152 px AVIFs are direct reductions. The 1672, 2560 and 3840 px AVIFs and 960 px heading illustrations come from a local 2× Swin2SR reconstruction. The largest size is upscaled. The original photograph in public/assets/portrait supplies the 1050 and 1500 px headshots using the same 3:4 crop as headshot.webp.
+
+## Optional offline studio tools
+
+The application serves the checked-in exports. No model or runtime dependency is required by the site. Each inference script lists the model source and dependencies. Use separate directories for original PNGs and enlarged PNGs.
+
+1. Run scripts/upscale-prints.mjs in a studio environment with sharp and onnxruntime-node 1.22.0. Pass the originals directory, enlarged directory and Swin2SR ONNX file as arguments.
+2. From the repository root, run node scripts/export-retina.mjs with the enlarged directory as its argument.
+3. Run python3 scripts/export-depth.py with the Depth Anything V2 Small ONNX file and the original PNG directory. This produces the single-channel geometry maps for the animated scenes.
+4. Check the three illustrations, the two arched scenes and the portrait at normal and high pixel densities. The README lists the browser checks.

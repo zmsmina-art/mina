@@ -1,6 +1,7 @@
 import { createFlight } from './flight.js';
 import { createGrove } from './grove.js';
 import { createSurfaces, crest, drawStrokes } from './surfaces.js';
+import { createCamera, project } from './camera.js';
 
 const W = 1672, H = 941;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,12 +14,13 @@ const sky = {
   city: [[1019,247,60,50,945,246], [1087,212,55,43,988,208], [1462,276,37,23,884,260]],
 };
 
-function skyLayer(image,scene) {
+function skyLayer(image,scene,layer) {
   const masks = (sky[scene] || []).map(([x,y,w,h,sx,sy]) => {
     const patch = document.createElement('canvas');
-    patch.width = w;
-    patch.height = h;
+    patch.width = Math.ceil(w * layer.width / W);
+    patch.height = Math.ceil(h * layer.height / H);
     const ctx = patch.getContext('2d');
+    ctx.scale(patch.width / w, patch.height / h);
     // Use the same print coordinates at every density. The small canvas
     // clips the draw to the patch, independent of srcset's naturalWidth.
     ctx.drawImage(image,-sx,-sy,W,H);
@@ -31,10 +33,10 @@ function skyLayer(image,scene) {
       ctx.fillStyle=line;
       ctx.fillRect(0,0,w,h);
     }
-    return {x,y,patch};
+    return {x,y,w,h,patch};
   });
   return ctx => {
-    for (const {x,y,patch} of masks) ctx.drawImage(patch,x,y);
+    for (const {x,y,w,h,patch} of masks) ctx.drawImage(patch,x,y,w,h);
   };
 }
 
@@ -75,11 +77,11 @@ function wash(ctx, t, wind, solid) {
   ctx.restore();
 }
 
-function canvasLayer(kind) {
+function canvasLayer(kind, width = W, height = H) {
   const layer = document.createElement('canvas');
   layer.className='illustration-layer '+kind;
-  layer.width=W;
-  layer.height=H;
+  layer.width=width;
+  layer.height=height;
   layer.setAttribute('aria-hidden','true');
   return layer;
 }
@@ -100,47 +102,61 @@ export function landscape(container,controls) {
   const ctx=details.getContext('2d');
   if (!ctx) return () => {};
   const mesh=canvasLayer('surfaces');
+  const camera=createCamera(container);
   let render, skyPaper, flight, grove, active, image, scene;
   let visible=false, ready=false, paused=false, frame, last=0, time=0;
   try { paused = sessionStorage.getItem(key)==='yes'; } catch { /* Storage optional. */ }
 
-  // Match the two canvases to the print's physical pixels on small displays.
-  // Keep the coordinate system fixed so the pen strokes scale with the artwork.
+  // The print coordinates stay at 1672 × 941. Size the drawing buffers to
+  // the actual display pixels, bounded by the largest responsive export.
   function fitLayers() {
-    const pixels = active.getBoundingClientRect().width * window.devicePixelRatio;
-    const width = Math.min(W,Math.max(1152,Math.ceil(pixels)));
-    if (details.width === width) return;
-    const height = Math.round(H * width / W);
+    const rect = active.getBoundingClientRect();
+    const scale = Math.min(window.devicePixelRatio, 3840 / rect.width);
+    const width = Math.max(1, Math.round(rect.width * scale));
+    const height = Math.max(1, Math.round(rect.height * scale));
+    if (details.width === width && details.height === height) return;
     for (const layer of [mesh,details]) {
       layer.width = width;
       layer.height = height;
     }
     ctx.setTransform(width/W,0,0,height/H,0,0);
+    skyPaper=null;
   }
 
-  function paint() {
+  function paint(dt=0) {
     const wind=.5+.23*Math.sin(1.38*time)+.17*Math.sin(2.17*time+.95)+.1*Math.cos(.72*time);
-    const water=scene!=='pastures';
-    if (water && render) render(scene,image,time,wind);
     ctx.clearRect(0,0,W,H);
-    if (water && !render) drawStrokes(ctx,scene,time,wind);
-    skyPaper(ctx);
-    if (grove) grove(ctx,time,wind);
-    if (scene==='calling') wash(ctx,time,wind,!!render);
-    flight(ctx,time);
+    let view;
+    if (render) {
+      view=camera(scene,time,dt);
+      const amount=render(scene,image,time,wind,view);
+      view.x*=amount; view.y*=amount; view.z*=amount;
+    } else {
+      if (scene!=='pastures') drawStrokes(ctx,scene,time,wind);
+      skyPaper ??= skyLayer(image,scene,details);
+      skyPaper(ctx);
+      flight(ctx,time);
+    }
+    if (grove) grove(ctx,time,wind,view);
+    if (scene==='calling') {
+      ctx.save();
+      project(ctx,view,.76);
+      wash(ctx,time,wind,!!render);
+      ctx.restore();
+    }
   }
 
   // Preserve the last frame through the ink reveal so the outgoing birds
   // and sail don't snap back to their printed positions at the first touch.
   function hold() {
-    const snapshot=canvasLayer('outgoing');
+    const snapshot=canvasLayer('outgoing',details.width,details.height);
     const copy=snapshot.getContext('2d');
     if (!copy) return;
-    if (render && scene!=='pastures') {
+    if (render) {
       paint();
-      copy.drawImage(mesh,0,0,W,H);
+      copy.drawImage(mesh,0,0);
     }
-    copy.drawImage(details,0,0,W,H);
+    copy.drawImage(details,0,0);
     active.append(snapshot);
     setTimeout(() => snapshot.remove(),950);
   }
@@ -148,9 +164,10 @@ export function landscape(container,controls) {
   function advance(now) {
     if (now-last >= 1000/30-1) {
       // Don't jump ahead when the reader returns to a suspended tab.
-      time += last ? Math.min(.08,(now-last)*.001) : 0;
+      const dt = last ? Math.min(.08,(now-last)*.001) : 0;
+      time += dt;
       last=now;
-      paint();
+      paint(dt);
     }
     frame=requestAnimationFrame(advance);
   }
@@ -170,14 +187,17 @@ export function landscape(container,controls) {
     if (!visible || document.hidden || (paused && !ready)) return;
     fitLayers();
     if (!ready) {
-      if (scene!=='pastures') {
-        if (render===undefined) render=createSurfaces(mesh);
-        if (render) active.append(mesh);
-      } else mesh.remove();
+      if (render===undefined) {
+        try { render=createSurfaces(mesh); }
+        catch (error) {
+          console.warn('Using the ink animation',error);
+          render=null;
+        }
+      }
+      if (render) active.append(mesh);
       active.append(details);
       flight=createFlight(scene);
       grove=scene==='calling' ? null : createGrove(scene);
-      skyPaper=skyLayer(image,scene);
       ready=true;
     }
     paint();
@@ -202,6 +222,14 @@ export function landscape(container,controls) {
   } else visible=true;
   if ('ResizeObserver' in window) new ResizeObserver(sync).observe(container);
   else window.addEventListener('resize',sync);
+  // Moving the window between displays can change density without resizing it.
+  function watchDensity() {
+    matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change', () => {
+      watchDensity();
+      sync();
+    }, {once:true});
+  }
+  watchDensity();
   motion.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('pagehide',stop);
@@ -218,8 +246,7 @@ export function landscape(container,controls) {
   });
   function refreshPrint() {
     // Rotation can make the browser replace the original image with a larger one.
-    if (!ready) return;
-    skyPaper=skyLayer(image,scene);
+    skyPaper=null;
     sync();
   }
   return (plate,name,source) => {
@@ -233,6 +260,7 @@ export function landscape(container,controls) {
     image?.removeEventListener('load',refreshPrint);
     image=source;
     image.addEventListener('load',refreshPrint);
+    skyPaper=null;
     ready=false;
     time=0;
     sync();
